@@ -1,11 +1,9 @@
-const mongoose = require('mongoose');
-const UserModel = mongoose.model('users');
-const ListModel = mongoose.model('wishlist');
-const { check } = require('express-validator');
-const IconWhitelist = require('../../../../config/icon-whitelist');
+import { iconNames } from '../../../../config/icon-whitelist.js';
 
-module.exports.validation = [
-];
-module.exports.handler = async (req, res, next) => {
-  return {status:200,response:IconWhitelist.iconNames}
+export const validation = [];
+
+export async function handler() {
+  return { status: 200, response: iconNames };
 }
+
+export default { validation, handler };

@@ -1,25 +1,15 @@
-const mongoose = require('mongoose');
-const UserModel = mongoose.model('users');
-const { check } = require('express-validator');
+import User from '../models/user.js';
+import { fail } from '../lib/errors.js';
+import { mongoId } from '../lib/validators.js';
 
-module.exports.validation = [
-  check('id').trim().isLength({ min: 2, max: 60 }).withMessage("Id must be 2-60 characters long"),
-];
-module.exports.handler = async (req, res, next) => {
+export const validation = [mongoId('id', 'Id must be a valid id')];
 
-  let targetUser = await UserModel.findById(req.validParams.id,{
-      name:1,
-      lastOnline:1, 
-    })
-    .lean()
-    .then(async (data, err) => {
-      if (err) {
-        throw ({ error: err })
-      }
-      return data;
-  });
-
-  console.log(targetUser)
-  
-  return { status: 200, response: targetUser }
+export async function handler(req) {
+  const user = await User.findById(req.validParams.id, { name: 1, lastOnline: 1 }).lean();
+  if (!user) {
+    throw fail(404, { message: 'User not found' });
+  }
+  return { status: 200, response: user };
 }
+
+export default { validation, handler };

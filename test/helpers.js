@@ -1,40 +1,19 @@
-// Test helpers. The app sources are CommonJS, so they are loaded with a native
-// require (shared module cache => the same mongoose singleton the code under test uses).
-import { createRequire } from 'node:module';
 import { vi } from 'vitest';
+import jwt from 'jsonwebtoken';
+import mongoose from 'mongoose';
+import { createApp } from '../app.js';
+import User from '../src/models/user.js';
+import List from '../src/models/wishlist.js';
+import Item from '../src/models/wishlist-item.js';
+import Engagement from '../src/models/engagement.js';
+import Notification from '../src/models/notification.js';
 
-export const require = createRequire(import.meta.url);
-
-export const mongoose = require('mongoose');
-require('../src/models/models');
-require('../src/authentication/passport');
-
-const express = require('express');
-const passport = require('passport');
-const jwt = require('jsonwebtoken');
-const createError = require('http-errors');
-
-export const models = {
-  User: mongoose.model('users'),
-  List: mongoose.model('wishlist'),
-  Item: mongoose.model('wishlist_item'),
-  Engagement: mongoose.model('engagement'),
-  Notification: mongoose.model('notifications')
-};
+export { mongoose };
+export const models = { User, List, Item, Engagement, Notification };
 
 export const oid = () => new mongoose.Types.ObjectId().toString();
 
-export function buildApp() {
-  const app = express();
-  app.use(express.json());
-  app.use(passport.initialize());
-  app.use('/', require('../routes/router'));
-  app.use((req, res, next) => next(createError(404)));
-  app.use((err, req, res, next) => {
-    res.status(err.status || 500).json({ error: err, status: err.status });
-  });
-  return app;
-}
+export const buildApp = (options) => createApp(options);
 
 export function tokenFor(userId = oid(), extra = {}) {
   return jwt.sign({ _id: userId, email: 'a@b.com', name: 'a', ...extra }, process.env.JWT_SECRET, { expiresIn: '1h' });
@@ -60,3 +39,9 @@ export function fakeQuery(result, { reject = false } = {}) {
 export function stubSave() {
   return vi.spyOn(mongoose.Model.prototype, 'save').mockImplementation(async function () { return this; });
 }
+
+/** Silences expected console noise for the duration of a test. */
+export const quiet = () => {
+  vi.spyOn(console, 'log').mockImplementation(() => {});
+  vi.spyOn(console, 'error').mockImplementation(() => {});
+};

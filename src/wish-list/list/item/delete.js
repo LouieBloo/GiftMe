@@ -1,34 +1,33 @@
-const mongoose = require('mongoose');
-const ObjectId = mongoose.Types.ObjectId;
-const ItemModel = mongoose.model('wishlist_item');
-const ListModel = mongoose.model('wishlist');
-const { check } = require('express-validator');
-const notificationService = require('../../../notifications/notification-service');
+import List from '../../../models/wishlist.js';
+import Item from '../../../models/wishlist-item.js';
+import { fail } from '../../../lib/errors.js';
+import { mongoId } from '../../../lib/validators.js';
+import * as notificationService from '../../../notifications/notification-service.js';
 
-module.exports.validation = [
-  check('id').trim().isLength({ min: 2, max: 60 }).withMessage("Id must be 2-60 characters long"),
-];
-module.exports.handler = async (req, res, next) => {
+export const validation = [mongoId('id', 'Id must be a valid id')];
 
-  //remove this item from the wishlist
-  let targetList = await ListModel.findOne({ "items": { $in: [new ObjectId(req.validParams.id)] } }).catch(async (err) => {
-    throw ({ status: 400, error: err })
-  });
-  targetList.items.pull(new ObjectId(req.validParams.id))
-  await targetList.save();
+export async function handler(req) {
+  const { id } = req.validParams;
+  const owner = req.credentials._id;
 
-  //get the item so notifiaction service can use it
-  let targetItem = await ItemModel.findOne({_id: req.validParams.id});
-  targetItem = targetItem.toObject();
+  // only the item's owner may delete it
+  const item = await Item.findOne({ _id: id, owner });
+  if (!item) {
+    throw fail(400, 'Target item not found');
+  }
+  const snapshot = item.toObject();
 
-  //delete it
-  await ItemModel.deleteOne({
-    owner: req.credentials._id,
-    _id: req.validParams.id
-  })
+  const list = await List.findOne({ items: id });
+  if (list) {
+    list.items.pull(item._id);
+    await list.save();
+  }
 
-  //tell notification service we have deleted an item
-  notificationService.itemDeleted(targetItem,targetList);
+  await Item.deleteOne({ _id: id, owner });
 
-  return { status: 200, response: {} }
+  if (list) notificationService.itemDeleted(snapshot, list);
+
+  return { status: 200, response: {} };
 }
+
+export default { validation, handler };

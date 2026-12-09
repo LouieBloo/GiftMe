@@ -1,22 +1,28 @@
-const mongoose = require('mongoose');
-const UserModel = mongoose.model('users');
-const { check } = require('express-validator');
+import { check } from 'express-validator';
+import User from '../models/user.js';
 
-module.exports.validation = [
-  check('email').trim().isEmail().withMessage("Not a valid email."),
+export const validation = [
+  check('email').isString().bail().trim().isEmail().normalizeEmail().withMessage('Not a valid email.')
 ];
-module.exports.handler = async (req, res, next) => {
 
-  let targetUser = await UserModel.findOne({email: req.validParams.email})
+/**
+ * Always answers "Ok" whether or not the email is registered, so the endpoint can't be used
+ * to discover which emails have accounts.
+ */
+export async function handler(req) {
+  const user = await User.findOne({ email: req.validParams.email });
 
-  if(!targetUser){
-    throw { status: 404, error: {message: "No email found"}}
+  if (user) {
+    const token = user.resetPassword();
+    await user.save();
+    try {
+      await user.sendResetPasswordEmail(token);
+    } catch (err) {
+      console.error('Failed to send reset password email:', err);
+    }
   }
 
-  targetUser.resetPassword();
-  targetUser.sendResetPasswordEmail();
-
-  await targetUser.save();
-
-  return { status: 200, response: "Ok" }
+  return { status: 200, response: 'Ok' };
 }
+
+export default { validation, handler };

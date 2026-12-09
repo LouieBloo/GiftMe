@@ -1,58 +1,42 @@
-var createError = require('http-errors');
-var express = require('express');
-var path = require('path');
-var cookieParser = require('cookie-parser');
-var logger = require('morgan');
-var passport = require('passport');
-var cors = require('cors');
-const swaggerUi = require('swagger-ui-express');
-const swaggerDocument = require('./swagger.json');
+import express from 'express';
+import cors from 'cors';
+import helmet from 'helmet';
+import morgan from 'morgan';
+import config from './config/main-app-config.js';
+import router from './routes/router.js';
 
-require('./src/database/main-database').connect();
-require('./src/database/redis-queue');
-require('./src/models/models')
-require('./src/authentication/passport')
+/** Builds the express app. Has no side effects (no DB / queue connections) so it can be tested directly. */
+export function createApp() {
+  const app = express();
 
-var app = express();
+  app.set('trust proxy', config.trustProxy);
+  app.disable('x-powered-by');
 
-// view engine setup
-app.set('views', path.join(__dirname, 'views'));
-app.set('view engine', 'jade');
+  if (config.env !== 'test') app.use(morgan(config.env === 'production' ? 'combined' : 'dev'));
+  app.use(helmet());
+  app.use(cors(config.corsOrigins.length ? { origin: config.corsOrigins } : undefined));
+  app.use(express.json());
 
-app.use(logger('dev'));
-app.use(express.json());
-app.use(express.urlencoded({ extended: false }));
-app.use(cookieParser());
-app.use(express.static(path.join(__dirname, 'public')));
+  app.use('/', router);
 
-app.use(cors());
+  // anything that fell through the router
+  app.use((req, res) => {
+    res.status(404).json({ error: { message: 'Not Found' }, status: 404 });
+  });
 
-//passport init always before routing
-app.use(passport.initialize());
+  // eslint-disable-next-line no-unused-vars -- express identifies error handlers by their 4 arguments
+  app.use((err, req, res, next) => {
+    const status = err.status || err.statusCode || 500;
+    if (status >= 500) console.error(err);
+    res.status(status).json({
+      error: status >= 500
+        ? { message: 'Internal server error' }
+        : { name: err.name, message: err.message, code: err.code },
+      status
+    });
+  });
 
-//routing
-const router = require('./routes/router');
-app.use('/', router);
-router.use('/api-docs', swaggerUi.serve);
-router.get('/api-docs', swaggerUi.setup(swaggerDocument));
+  return app;
+}
 
-// catch 404 and forward to error handler
-app.use(function(req, res, next) {
-  next(createError(404));
-});
-
-// error handler
-app.use(function(err, req, res, next) {
-  // set locals, only providing error in development
-  res.locals.message = err.message;
-  res.locals.error = req.app.get('env') === 'development' ? err : {};
-
-  // render the error page
-  res.status(err.status || 500);
-  res.json({
-    error : err,
-    status: err.status
-  })
-});
-
-module.exports = app;
+export default createApp();

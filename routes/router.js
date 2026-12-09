@@ -1,15 +1,14 @@
-var express = require('express');
-var router = express.Router();
+import { Router } from 'express';
+import index from './index.js';
+import users from './users.js';
+import wishList from './wishlist.js';
+import engagement from './engagement.js';
 
-const index = require('./index');
-const users = require('./users')
-const wishList = require('./wishlist');
-const engagement = require('./engagement');
+const router = Router();
 
-router.get('/',index);
+router.use('/', index);
+router.use('/users', users);
+router.use('/wishlist', wishList);
+router.use('/engagement', engagement);
 
-router.use('/users',users);
-router.use('/wishlist',wishList);
-router.use('/engagement',engagement);
-
-module.exports = router;
+export default router;

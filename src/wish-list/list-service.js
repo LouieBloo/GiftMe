@@ -1,13 +1,8 @@
-const mongoose = require('mongoose');
-const ObjectId = mongoose.Types.ObjectId;
-const ListModel = mongoose.model('wishlist');
+import List from '../models/wishlist.js';
 
-
-module.exports.getSubscriberEmails = async(listId)=>{
-  
-  let subscribers = await ListModel.findOne({_id:new ObjectId(listId)},'subscribers.userId').populate('subscribers.userId','email').lean();
-
-  return (subscribers.subscribers.map(sub=>{
-    return sub.userId.email;
-  }) )
+/** Email addresses of everyone subscribed to a list (skips subscribers whose account no longer exists). */
+export async function getSubscriberEmails(listId) {
+  const list = await List.findById(listId, 'subscribers.userId').populate('subscribers.userId', 'email').lean();
+  if (!list) return [];
+  return list.subscribers.map(sub => sub.userId?.email).filter(Boolean);
 }

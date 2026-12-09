@@ -1,9 +1,10 @@
-var express = require('express');
-var router = express.Router();
-const routeManager = require('./route-manager')
-const tokenValidator = require('../src/authentication/tokens')
+import { Router } from 'express';
+import routeManager from './route-manager.js';
+import { requireAuth } from '../src/authentication/tokens.js';
+import getList from '../src/engagement/list/get.js';
 
-const getList = require('../src/engadgement/list/get')
+const router = Router();
 
-router.get('/list', [tokenValidator], routeManager(getList));
-module.exports = router;
+router.get('/list', requireAuth, routeManager(getList));
+
+export default router;

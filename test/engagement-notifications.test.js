@@ -1,14 +1,13 @@
 import { describe, it, expect, afterEach, beforeEach, vi } from 'vitest';
 import request from 'supertest';
-import { buildApp, models, bearer, oid, require, stubSave, fakeQuery } from './helpers.js';
-
-const mainConfig = require('../config/main-app-config');
-const queueService = require('../src/queue/queue-service');
-const emailService = require('../src/emails/email-service');
-const listService = require('../src/wish-list/list-service');
-const notificationService = require('../src/notifications/notification-service');
-const notificationEmail = require('../src/notifications/notification-email-service');
-const engagementCreate = require('../src/engadgement/list/create');
+import { buildApp, models, bearer, oid, stubSave, fakeQuery, quiet } from './helpers.js';
+import mainConfig from '../config/main-app-config.js';
+import * as queueService from '../src/queue/queue-service.js';
+import * as emailService from '../src/emails/email-service.js';
+import * as listService from '../src/wish-list/list-service.js';
+import * as notificationService from '../src/notifications/notification-service.js';
+import * as notificationEmail from '../src/notifications/notification-email-service.js';
+import * as engagementCreate from '../src/engagement/list/create.js';
 const app = buildApp();
 const { List, Item, Engagement, Notification } = models;
 
@@ -42,6 +41,14 @@ describe('GET /engagement/list', () => {
     expect(res.body[0].engagement.dateCreated).toBe('2024-02-01T00:00:00.000Z');
   });
 
+  it('defaults the limit and rejects nonsense limits', async () => {
+    const agg = vi.spyOn(Engagement, 'aggregate').mockResolvedValue([]);
+    await request(app).get('/engagement/list').set(bearer());
+    expect(agg.mock.calls[0][0].at(-1)).toEqual({ $limit: 20 });
+    expect((await request(app).get('/engagement/list').query({ limit: 'abc' }).set(bearer())).status).toBe(422);
+    expect((await request(app).get('/engagement/list').query({ limit: 100000 }).set(bearer())).status).toBe(422);
+  });
+
   it('passes the limit and user to the pipeline', async () => {
     const uid = oid();
     const agg = vi.spyOn(Engagement, 'aggregate').mockResolvedValue([]);
@@ -58,6 +65,12 @@ describe('engagement.viewList', () => {
     const uid = oid();
     await engagementCreate.viewList({ credentials: { _id: uid } }, { _id: oid(), owner: { _id: oid() } });
     expect(save).toHaveBeenCalledTimes(1);
+  });
+
+  it('never rejects, even if saving fails', async () => {
+    quiet();
+    vi.spyOn(Engagement.prototype, 'save').mockRejectedValue(new Error('db down'));
+    await expect(engagementCreate.viewList({ credentials: { _id: oid() } }, { _id: oid(), owner: { _id: oid() } })).resolves.toBeUndefined();
   });
 
   it('ignores anonymous viewers and the owner', async () => {
@@ -92,6 +105,18 @@ describe('notification-service', () => {
     await notificationService.itemCreated(new Item({ name: 'x', owner: oid() }), new List({ owner: oid() }));
     expect(save).not.toHaveBeenCalled();
     expect(q).not.toHaveBeenCalled();
+  });
+
+  it('never rejects when the queue or database is down', async () => {
+    quiet();
+    vi.spyOn(Notification.prototype, 'save').mockRejectedValue(new Error('db down'));
+    vi.spyOn(List, 'findOne').mockReturnValue(fakeQuery(subscribedList()));
+    const list = subscribedList();
+    const item = new Item({ name: 'x', owner: oid() });
+    await expect(notificationService.itemCreated(item, list)).resolves.toBeUndefined();
+    await expect(notificationService.itemDeleted(item.toObject(), list)).resolves.toBeUndefined();
+    await expect(notificationService.itemUpdated(new Item({ name: 'n', owner: oid() }), { name: 'o' })).resolves.toBeUndefined();
+    await expect(notificationService.listUpdated(list, { name: 'o' })).resolves.toBeUndefined();
   });
 
   it('itemCreated stores a notification and queues the list', async () => {
@@ -206,9 +231,3 @@ describe('notification-email-service', () => {
   });
 });
 
-describe('email-service', () => {
-  it('does nothing while emails are disabled', async () => {
-    mainConfig.sendingEmails = false;
-    expect(await emailService.sendEmail('a@b.com', 's', 't', {})).toBeUndefined();
-  });
-});

@@ -1,50 +1,33 @@
-const mongoose = require('mongoose');
-const UserModel = mongoose.model('users');
-const ListModel = mongoose.model('wishlist');
-const { check } = require('express-validator');
-const notificationService = require('../../notifications/notification-service');
+import List from '../../models/wishlist.js';
+import { fail } from '../../lib/errors.js';
+import { mongoId, text } from '../../lib/validators.js';
+import * as notificationService from '../../notifications/notification-service.js';
 
-module.exports.validation = [
-  check('id').trim().isLength({ min: 2, max: 60 }).withMessage("Id must be 2-60 characters long"),
-  check('name').trim().isLength({ min: 2, max: 60 }).withMessage("Name must be 2-60 characters long").optional(),
-  check('address').trim().isLength({ min: 2, max: 256 }).withMessage("Address must be 2-256 characters long").optional({nullable:true}),
-  check('finishDate').trim().isLength({ min: 2, max: 256 }).withMessage("Date must be 2-256 characters long").optional()
+export const validation = [
+  mongoId('id', 'Id must be a valid id'),
+  text('name', 2, 60, 'Name must be 2-60 characters long').optional(),
+  text('address', 2, 256, 'Address must be 2-256 characters long').optional({ values: 'null' }),
+  text('finishDate', 2, 256, 'Date must be 2-256 characters long').optional()
 ];
-module.exports.handler = async (req, res, next) => {
 
-  let targetList = await ListModel.findOne({
-    owner : req.credentials._id,
-    _id : req.validParams.id
-  })
-
-  //save a copy so we can diff it later
-  let copy = JSON.parse(JSON.stringify(targetList));
-
-  if(targetList == null){
-    throw({status:400,error:"Target List not found"})
+export async function handler(req) {
+  const list = await List.findOne({ owner: req.credentials._id, _id: req.validParams.id });
+  if (!list) {
+    throw fail(400, 'Target List not found');
   }
 
-  if(req.validParams.name){
-    targetList.name = req.validParams.name;
-  }
+  // keep a copy so notifications can diff before/after
+  const before = JSON.parse(JSON.stringify(list));
 
-  if(req.validParams.address){
-    targetList.address = req.validParams.address;
-  }else{
-    targetList.address = null;
-  }
+  if (req.validParams.name) list.name = req.validParams.name;
+  // no address = clear it (the client always sends the full form)
+  list.address = req.validParams.address || null;
+  if (req.validParams.finishDate) list.finishDate = req.validParams.finishDate;
 
-  if(req.validParams.finishDate){
-    targetList.finishDate = req.validParams.finishDate;
-  }
+  const updated = await list.save();
+  notificationService.listUpdated(updated, before);
 
-  let updatedList = await targetList.save().then(async(data)=>{
-    return data;
-  }).catch(async(err)=>{
-    throw({status:503,error:err})
-  })
-
-  notificationService.listUpdated(updatedList,copy);
-
-  return {status:201,response:updatedList}
+  return { status: 201, response: updated };
 }
+
+export default { validation, handler };

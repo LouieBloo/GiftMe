@@ -1,25 +1,19 @@
-const mongoose = require('mongoose');
-const ListModel = mongoose.model('wishlist');
-const { check } = require('express-validator');
+import List from '../../../models/wishlist.js';
+import { fail } from '../../../lib/errors.js';
+import { mongoId } from '../../../lib/validators.js';
 
-module.exports.validation = [
-  check('id').trim().isLength({ min: 2, max: 60 }).withMessage("Id must be 2-60 characters long")
-];
-module.exports.handler = async (req, res, next) => {
+export const validation = [mongoId('id', 'Id must be a valid id')];
 
-  //find the list this item will be linked to
-  let targetList = await ListModel.findOne({
-    _id : req.validParams.id
-  }).catch(async(err)=>{
-    throw({status:400,error:err})
-  });
-
-  if(targetList == null){
-    throw({status:400,error:"Target list not found"})
+export async function handler(req) {
+  const list = await List.findOne({ _id: req.validParams.id });
+  if (!list) {
+    throw fail(400, 'Target list not found');
   }
 
-  targetList.removeSubscriber(req.credentials._id);
-  await targetList.save();
+  list.removeSubscriber(req.credentials._id);
+  await list.save();
 
-  return {status:200,response:targetList}
+  return { status: 200, response: list };
 }
+
+export default { validation, handler };

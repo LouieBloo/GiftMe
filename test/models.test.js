@@ -1,24 +1,43 @@
 import { describe, it, expect, afterEach, vi } from 'vitest';
-import { models, oid, require } from './helpers.js';
+import crypto from 'node:crypto';
+import jwt from 'jsonwebtoken';
+import { models, oid } from './helpers.js';
 
-const jwt = require('jsonwebtoken');
 const { User, List, Item } = models;
 
 afterEach(() => vi.restoreAllMocks());
 
 describe('User model', () => {
-  it('hashes and validates passwords', () => {
+  it('hashes (scrypt) and validates passwords', async () => {
     const u = new User();
-    u.setPassword('correct horse');
+    await u.setPassword('correct horse');
+    expect(u.pwAlgo).toBe('scrypt');
     expect(u.pwSalt).toHaveLength(32);
     expect(u.pwHash).toMatch(/^[0-9a-f]{128}$/);
-    expect(u.validPassword('correct horse')).toBe(true);
-    expect(u.validPassword('wrong')).toBe(false);
+    expect(await u.validPassword('correct horse')).toBe(true);
+    expect(await u.validPassword('wrong')).toBe(false);
+    expect(u.passwordNeedsUpgrade()).toBe(false);
   });
 
-  it('uses a fresh salt each time', () => {
-    const a = new User(); a.setPassword('same');
-    const b = new User(); b.setPassword('same');
+  it('still accepts legacy PBKDF2 hashes and flags them for upgrade', async () => {
+    const salt = 'abcdef0123456789abcdef0123456789';
+    const hash = crypto.pbkdf2Sync('oldpass1', salt, 1000, 64, 'sha512').toString('hex');
+    const u = new User({ pwSalt: salt, pwHash: hash });
+    expect(await u.validPassword('oldpass1')).toBe(true);
+    expect(await u.validPassword('nope')).toBe(false);
+    expect(u.passwordNeedsUpgrade()).toBe(true);
+  });
+
+  it('rejects when no password hash is stored or the input is not a string', async () => {
+    expect(await new User().validPassword('x')).toBe(false);
+    const u = new User();
+    await u.setPassword('abcdefgh');
+    expect(await u.validPassword({ $ne: 1 })).toBe(false);
+  });
+
+  it('uses a fresh salt each time', async () => {
+    const a = new User(); await a.setPassword('same');
+    const b = new User(); await b.setPassword('same');
     expect(a.pwSalt).not.toBe(b.pwSalt);
     expect(a.pwHash).not.toBe(b.pwHash);
   });
@@ -34,10 +53,12 @@ describe('User model', () => {
     expect(days).toBeLessThanOrEqual(7);
   });
 
-  it('creates a reset token valid for an hour', () => {
+  it('creates a reset token valid for an hour and stores only its hash', () => {
     const u = new User();
-    u.resetPassword();
-    expect(u.passwordReset.token).toHaveLength(20);
+    const token = u.resetPassword();
+    expect(token).toMatch(/^[0-9a-f]{48}$/);
+    expect(u.passwordReset.token).not.toBe(token);
+    expect(u.passwordReset.token).toBe(crypto.createHash('sha256').update(token).digest('hex'));
     const mins = (u.passwordReset.expirationDate - Date.now()) / 60000;
     expect(mins).toBeGreaterThan(59);
     expect(mins).toBeLessThanOrEqual(60);
@@ -45,11 +66,21 @@ describe('User model', () => {
 
   it('checkToken accepts a good token and rejects wrong/expired ones', () => {
     const u = new User();
-    u.resetPassword();
-    expect(u.checkToken(u.passwordReset.token)).toBe(true);
+    const token = u.resetPassword();
+    expect(u.checkToken(token)).toBe(true);
     expect(u.checkToken('nope')).toBe(false);
+    expect(u.checkToken(undefined)).toBe(false);
+    expect(u.checkToken({ $ne: 1 })).toBe(false);
     u.passwordReset.expirationDate = new Date(Date.now() - 1000);
-    expect(u.checkToken(u.passwordReset.token)).toBe(false);
+    expect(u.checkToken(token)).toBe(false);
+  });
+
+  it('checkToken is false when no reset is pending, and clearPasswordReset makes a token single use', () => {
+    const u = new User();
+    expect(u.checkToken('anything')).toBe(false);
+    const token = u.resetPassword();
+    u.clearPasswordReset();
+    expect(u.checkToken(token)).toBe(false);
   });
 });
 
@@ -80,7 +111,6 @@ describe('Wishlist item model', () => {
 
 describe('Wishlist model subscribers', () => {
   it('adds a subscriber once only', () => {
-    vi.spyOn(console, 'log').mockImplementation(() => {});
     const list = new List({ owner: oid() });
     const uid = oid();
     list.addSubscriber(uid);
@@ -90,7 +120,6 @@ describe('Wishlist model subscribers', () => {
   });
 
   it('removes a subscriber', () => {
-    vi.spyOn(console, 'log').mockImplementation(() => {});
     const list = new List({ owner: oid() });
     const a = oid(), b = oid();
     list.addSubscriber(a);

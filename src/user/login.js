@@ -1,35 +1,43 @@
-var passport = require('passport');
-const { check } = require('express-validator');
+import { check } from 'express-validator';
+import User from '../models/user.js';
+import { dummyVerify } from '../lib/passwords.js';
+import { fail } from '../lib/errors.js';
 
-exports.validation = [
-  check('password'),
-  check('email').isEmail().normalizeEmail().trim().withMessage("Invalid email")
+export const validation = [
+  check('password').isString().withMessage('Password required'),
+  check('email').isString().bail().trim().isEmail().normalizeEmail().withMessage('Invalid email')
 ];
-exports.handler = function (req, res, next) {
-  return new Promise(function (resolve, reject) {
 
-    passport.authenticate('local', function (err, user, info) {
-      if (err) {
-        reject({ status: 503, error: err });
-      } else if (user) {//found a user, password matches!
-        resolve({
-          response: {
-            token: user.generateJwt(),
-            _id: user._id
-          },
-        });
-      }
-      else {
-        reject({status:401, error: {
-          error: {
-            password: {
-              msg: "Invalid password",
-              param: "password",
-              location: "body"
-            }
-          }
-        } });
-      }
-    })(req, res,next);
-  });
+const invalidCredentials = () => fail(401, {
+  error: { password: { msg: 'Invalid password', param: 'password', location: 'body' } }
+});
+
+/** Issues the login payload for a user (shared with registration). */
+export const loginResponse = (user) => ({ token: user.generateJwt(), _id: user._id });
+
+export async function handler(req) {
+  const { email, password } = req.validParams;
+  const user = await User.findOne({ email });
+
+  if (!user) {
+    await dummyVerify(password);
+    throw invalidCredentials();
+  }
+  if (!(await user.validPassword(password))) {
+    throw invalidCredentials();
+  }
+
+  // transparently upgrade legacy password hashes now that we hold the plaintext
+  if (user.passwordNeedsUpgrade()) {
+    try {
+      await user.setPassword(password);
+      await user.save();
+    } catch (err) {
+      console.error('Could not upgrade password hash:', err);
+    }
+  }
+
+  return { response: loginResponse(user) };
 }
+
+export default { validation, handler };

@@ -1,25 +1,29 @@
-const mongoose = require('mongoose');
-const UserModel = mongoose.model('users');
-const { check } = require('express-validator');
+import User from '../models/user.js';
+import { fail } from '../lib/errors.js';
+import { text } from '../lib/validators.js';
+import { hashResetToken } from '../lib/passwords.js';
 
-module.exports.validation = [
-    check('password').trim().isLength({ min: 8, max: 36 }).withMessage("Password must be 8-36 characters long"),
-    check('token').trim().isLength({ min: 1, max: 50 }).withMessage("Token is incorrect length")
+export const validation = [
+  text('password', 8, 36, 'Password must be 8-36 characters long'),
+  text('token', 1, 100, 'Token is incorrect length')
+];
 
-  ];
-module.exports.handler = async (req, res, next) => {
+export async function handler(req) {
+  const { token, password } = req.validParams;
+  const user = await User.findOne({ 'passwordReset.token': hashResetToken(token) });
 
-  let targetUser = await UserModel.findOne({'passwordReset.token': req.validParams.token})
-
-  if(!targetUser){
-    throw { status: 404, error: {message: "Invalid token."}}
+  if (!user) {
+    throw fail(404, { message: 'Invalid token.' });
   }
-  if(!targetUser.checkToken(req.validParams.token)){
-      throw { status: 401,  error: {error: {token:{msg:"Token expired." }}}}
+  if (!user.checkToken(token)) {
+    throw fail(401, { error: { token: { msg: 'Token expired.' } } });
   }
-  targetUser.setPassword(req.validParams.password);
 
-  await targetUser.save();
+  await user.setPassword(password);
+  user.clearPasswordReset(); // single use
+  await user.save();
 
-  return { status: 200, response: "Ok" }
+  return { status: 200, response: 'Ok' };
 }
+
+export default { validation, handler };

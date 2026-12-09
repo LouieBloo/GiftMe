@@ -1,20 +1,13 @@
-const mongoose = require('mongoose');
-const ListModel = mongoose.model('wishlist');
-const { check } = require('express-validator');
+import List from '../../models/wishlist.js';
+import { fail } from '../../lib/errors.js';
+import { mongoId } from '../../lib/validators.js';
 
-module.exports.validation = [
-  check('id').trim().isLength({ min: 2, max: 60 }).withMessage("Id must be 2-60 characters long"),
-];
-module.exports.handler = async (req, res, next) => {
+export const validation = [mongoId('id', 'Id must be a valid id')];
 
-  let targetWishList = await ListModel.findById(req.validParams.id).then(async (data, err) => {
-    if (err) {
-      throw ({ error: "Not Found",status:404 })
-    }
-    return data;
-  }).catch(err=>{
-    throw ({ error: "Not Found",status:404 })
-  });
-
-  return { status: 200, response: "Found" }
+export async function handler(req) {
+  const exists = await List.exists({ _id: req.validParams.id });
+  if (!exists) throw fail(404, 'Not Found');
+  return { status: 200, response: 'Found' };
 }
+
+export default { validation, handler };

@@ -1,47 +1,38 @@
-var mongoose = require('mongoose');
-var UserModel = mongoose.model('users');
+import { check } from 'express-validator';
+import User from '../models/user.js';
+import { fail } from '../lib/errors.js';
+import { text } from '../lib/validators.js';
+import { loginResponse } from './login.js';
 
-const { check } = require('express-validator');
-
-const userLogin = require('./login');
-
-module.exports.validation = [
-  check('name').trim().isLength({ min: 2, max: 60 }).withMessage("Name must be 2-60 characters long"),
-  check('email').trim().isEmail().normalizeEmail().withMessage("Valid email required"),
-  check('password').trim().isLength({ min: 8, max: 36 }).withMessage("Password must be 8-36 characters long")
+export const validation = [
+  text('name', 2, 60, 'Name must be 2-60 characters long'),
+  check('email').isString().bail().trim().isEmail().normalizeEmail().withMessage('Valid email required'),
+  text('password', 8, 36, 'Password must be 8-36 characters long')
 ];
-module.exports.handler = async (req, res, next) => {
 
-  //make sure this email isn't taken
-  await checkIfEmailExists(req.validParams.email);
+const emailExists = () => fail(403, { email: { msg: 'Email Exists' } });
 
-  var newUser = new UserModel();
-  newUser.name = req.validParams.name.toLowerCase();
-  newUser.email = req.validParams.email;
-  newUser.setPassword(req.validParams.password);
+export async function handler(req) {
+  const { name, email, password } = req.validParams;
 
-  //save the user
-  await newUser.save().then(async (data, err) => {
-    if (err) {
-      throw ({ error: err });
-    }
-  }).catch(async (err) => {
-    console.log(err);
-    throw ({ error: err })
-  });
+  if (await User.findOne({ email })) {
+    throw emailExists();
+  }
 
-  req.validParams = {email:req.validParams.email,password:req.validParams.password}
+  const user = new User();
+  user.name = name.toLowerCase();
+  user.email = email;
+  await user.setPassword(password);
 
-  return userLogin.handler(req,res,next);
+  try {
+    await user.save();
+  } catch (err) {
+    // lost a race with a concurrent registration of the same email (unique index)
+    if (err?.code === 11000) throw emailExists();
+    throw err;
+  }
+
+  return { response: loginResponse(user) };
 }
 
-//checks if given email is already registered with a user
-const checkIfEmailExists = async (email) => {
-  await UserModel.findOne({
-    email: email
-  }).then(async (data, err) => {
-    if (data) {
-      throw ({ status: 403, error: {email:{msg:"Email Exists" }}});
-    }
-  })
-}
+export default { validation, handler };

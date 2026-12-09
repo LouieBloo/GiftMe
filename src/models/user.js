@@ -1,83 +1,78 @@
-const mongoose = require('mongoose');
-const Schema = mongoose.Schema;
-const cryptoRandomString = require('crypto-random-string');
-const crypto = require('crypto');
-const jwt = require('jsonwebtoken');
-const mainConfig = require('../../config/main-app-config');
-const moment = require('moment')
-const emailService = require('../emails/email-service');
+import mongoose from 'mongoose';
+import jwt from 'jsonwebtoken';
+import mainConfig from '../../config/main-app-config.js';
+import { hashPassword, verifyPassword, generateResetToken, hashResetToken } from '../lib/passwords.js';
+import * as emailService from '../emails/email-service.js';
 
-var usersSchema = new Schema({
-  name: {type:String,required:true},
-  email:{type:String,unique:true,required:true},
-  registration:{
-    emailToken:{type:String},  
-    validEmail:{type:Boolean,default:false}
+const { Schema } = mongoose;
+
+const usersSchema = new Schema({
+  name: { type: String, required: true },
+  email: { type: String, unique: true, required: true },
+  registration: {
+    emailToken: { type: String },
+    validEmail: { type: Boolean, default: false }
   },
-  dateCreated:{type:Date,default:Date.now},
-  pwHash:String,
-  pwSalt:String,
-  lastOnline:{type:Date,default:Date.now,required:true},
+  dateCreated: { type: Date, default: Date.now },
+  pwHash: String,
+  pwSalt: String,
+  // undefined = legacy PBKDF2 (1000 iterations); upgraded to scrypt on the next successful login
+  pwAlgo: String,
+  lastOnline: { type: Date, default: Date.now, required: true },
   passwordReset: {
-    token: {type: String},
-    expirationDate: {type: Date}
+    // sha256 of the emailed token, never the token itself
+    token: { type: String },
+    expirationDate: { type: Date }
   }
 });
 
-usersSchema.methods.setPassword = function(password){
-  this.pwSalt = crypto.randomBytes(16).toString('hex');
-  this.pwHash = crypto.pbkdf2Sync(password,this.pwSalt,1000,64,'sha512').toString('hex');
+usersSchema.methods.setPassword = async function (password) {
+  const { hash, salt, algo } = await hashPassword(password);
+  this.pwHash = hash;
+  this.pwSalt = salt;
+  this.pwAlgo = algo;
 };
 
-usersSchema.methods.validPassword = function(password){
-  var hash = crypto.pbkdf2Sync(password,this.pwSalt,1000,64,'sha512').toString('hex');
-  return this.pwHash === hash;
+usersSchema.methods.validPassword = function (password) {
+  return verifyPassword(password, { hash: this.pwHash, salt: this.pwSalt, algo: this.pwAlgo });
 };
 
-usersSchema.methods.generateJwt = function(){
-  var expiry = new Date();
-  expiry.setDate(expiry.getDate() + 7);
+usersSchema.methods.passwordNeedsUpgrade = function () {
+  return this.pwAlgo !== 'scrypt';
+};
 
-  return jwt.sign({
-    _id:this._id,
-    email:this.email,
-    name: this.name,
-    exp: parseInt(expiry.getTime() / 1000)
-  },
-    mainConfig.jwt.secret
+usersSchema.methods.generateJwt = function () {
+  return jwt.sign(
+    { _id: this._id, email: this.email, name: this.name },
+    mainConfig.jwt.secret,
+    { algorithm: 'HS256', expiresIn: mainConfig.jwt.expiresIn }
   );
-}
-
-usersSchema.methods.resetPassword = function(){
-  let token = cryptoRandomString({length: 20});
-
-  let newDate = moment(new Date()).add(60, 'minutes').toDate();
-
-  this.passwordReset = {
-    token: token,
-    expirationDate: newDate
-  }
-
 };
 
-usersSchema.methods.checkToken = function(token){
-  if(token != this.passwordReset.token){
-    return false
-  }
-  if(moment.now() <= this.passwordReset.expirationDate){
-    return true
-  }
-  else {
-    return false
-  }
-}
+/** Starts a password reset. Returns the raw token (to be emailed); only its hash is stored. */
+usersSchema.methods.resetPassword = function () {
+  const token = generateResetToken();
+  this.passwordReset = {
+    token: hashResetToken(token),
+    expirationDate: new Date(Date.now() + 60 * 60 * 1000)
+  };
+  return token;
+};
 
-usersSchema.methods.sendResetPasswordEmail = async function(){
+usersSchema.methods.checkToken = function (token) {
+  const reset = this.passwordReset;
+  if (!reset?.token || !reset.expirationDate || typeof token !== 'string') return false;
+  return reset.token === hashResetToken(token) && Date.now() <= reset.expirationDate.getTime();
+};
 
-  await emailService.sendEmail(this.email, null, emailService.templateIds.resetPassword, {resetPasswordUrl:mainConfig.clientUrl+'/reset-password/'+this.passwordReset.token})
+usersSchema.methods.clearPasswordReset = function () {
+  this.passwordReset = undefined;
+};
 
-}
+usersSchema.methods.sendResetPasswordEmail = async function (token) {
+  await emailService.sendEmail(this.email, null, emailService.templateIds.resetPassword, {
+    resetPasswordUrl: `${mainConfig.clientUrl}/reset-password/${token}`
+  });
+};
 
-
-
-module.exports = mongoose.model('users',usersSchema);
+export default mongoose.model('users', usersSchema);

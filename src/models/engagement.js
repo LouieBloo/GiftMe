@@ -1,10 +1,11 @@
-const mongoose = require('mongoose');
-const Schema = mongoose.Schema;
+import mongoose from 'mongoose';
 
-var schema = new Schema({
-  user:{type:Schema.Types.ObjectId,ref:'users',required:true},
-  list:{type:Schema.Types.ObjectId,ref:'wishlist'},
-  dateCreated:{type:Date,default:Date.now}
+const { Schema } = mongoose;
+
+const schema = new Schema({
+  user: { type: Schema.Types.ObjectId, ref: 'users', required: true },
+  list: { type: Schema.Types.ObjectId, ref: 'wishlist' },
+  dateCreated: { type: Date, default: Date.now }
 });
 
-module.exports = mongoose.model('engagement',schema);
+export default mongoose.model('engagement', schema);

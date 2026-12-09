@@ -1,35 +1,24 @@
-const mongoose = require('mongoose');
-const ItemModel = mongoose.model('wishlist_item');
-const { check } = require('express-validator');
+import Item from '../../../models/wishlist-item.js';
+import { fail } from '../../../lib/errors.js';
+import { mongoId } from '../../../lib/validators.js';
 
-module.exports.validation = [
-  check('id').trim().isLength({ min: 2, max: 60 }).withMessage("Invalid Item Id")
-];
-module.exports.handler = async (req, res, next) => {
+export const validation = [mongoId('id', 'Invalid Item Id')];
 
-  //find the target item
-  let targetItem = await ItemModel.findOne({
-    _id : req.validParams.id
-  }).catch(async(err)=>{
-    throw({status:400,error:err})
-  });
-
-  if(targetItem == null){
-    throw({status:400,error:"Target item not found"})
+export async function handler(req) {
+  const item = await Item.findById(req.validParams.id);
+  if (!item) {
+    throw fail(400, 'Target item not found');
   }
 
-  //dont let people who havne't claimed this unclaim its
-  if(!targetItem.claimedUser || targetItem.claimedUser._id != req.credentials._id){
-    throw({status:405,error:"Cannot un-claim something you haven't claimed"});
+  // only the person who claimed it can release it
+  if (!item.claimedUser?._id || String(item.claimedUser._id) !== String(req.credentials._id)) {
+    throw fail(405, "Cannot un-claim something you haven't claimed");
   }
 
-  //clear the claimed user
-  targetItem.unClaim()
+  item.unClaim();
+  await item.save();
 
-  await targetItem.save().then(async(data)=>{
-  }).catch(async (err) => {
-    throw ({ error: err })
-  });
-
-  return {status:200,response:targetItem}
+  return { status: 200, response: item };
 }
+
+export default { validation, handler };

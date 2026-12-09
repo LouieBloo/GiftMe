@@ -1,49 +1,32 @@
-const mongoose = require('mongoose');
-const ObjectId = mongoose.Types.ObjectId;
-const ListModel = mongoose.model('wishlist');
-const { check } = require('express-validator');
+import mongoose from 'mongoose';
+import List from '../../../models/wishlist.js';
+import { fail } from '../../../lib/errors.js';
+import { mongoId } from '../../../lib/validators.js';
 
-module.exports.validation = [
-  check('id').trim().isLength({ min: 2, max: 60 }).withMessage("Id must be 2-60 characters long")
-];
-module.exports.handler = async (req, res, next, list) => {
+export const validation = [mongoId('id', 'Id must be a valid id')];
 
-  let targetList = null;
-  if (list) {
-    targetList = list;
-  } else {
-    //find the list this item will be linked to
-    targetList = await ListModel.findOne({
-      _id: req.validParams.id
-    }).catch(async (err) => {
-      throw ({ status: 400, error: err })
-    });
+export async function handler(req) {
+  const list = await List.findOne({ _id: req.validParams.id });
+  if (!list) {
+    throw fail(400, 'Target list not found');
   }
 
+  list.addSubscriber(req.credentials._id);
+  await list.save();
 
-  if (targetList == null) {
-    throw ({ status: 400, error: "Target list not found" })
-  }
-
-  targetList.addSubscriber(req.credentials._id);
-  await targetList.save();
-
-  return { status: 201, response: targetList }
+  return { status: 201, response: list };
 }
 
-module.exports.subscribeFromItemId = async (itemId, userId) => {
-  //find target list so we know the subscriber count
-  let targetList = await ListModel.findOne({
-    items:{
-      $in:[new ObjectId(itemId)]
-    }
-  }).catch(async(err)=>{
-  });
-  if(!targetList){
-    return;
+/** Subscribes a user to whichever list contains the item. Never throws (used fire-and-forget). */
+export async function subscribeFromItemId(itemId, userId) {
+  try {
+    const list = await List.findOne({ items: new mongoose.Types.ObjectId(String(itemId)) });
+    if (!list) return;
+    list.addSubscriber(userId);
+    await list.save();
+  } catch (err) {
+    console.error('error subscribeFromItem:', err);
   }
-
-  await this.handler({validParams:{id:targetList._id},credentials:{_id:userId}},null,null,targetList).catch(error=>{
-    console.log("error subscribeFromItem: ", error)
-  })
 }
+
+export default { validation, handler };

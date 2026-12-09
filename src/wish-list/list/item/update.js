@@ -1,61 +1,49 @@
-const mongoose = require('mongoose');
-const ItemModel = mongoose.model('wishlist_item');
-const { check } = require('express-validator');
-const IconWhitelist = require('../../../../config/icon-whitelist');
-const notificationService = require('../../../notifications/notification-service');
+import { check } from 'express-validator';
+import Item from '../../../models/wishlist-item.js';
+import { fail } from '../../../lib/errors.js';
+import { mongoId, text } from '../../../lib/validators.js';
+import { iconNames } from '../../../../config/icon-whitelist.js';
+import * as notificationService from '../../../notifications/notification-service.js';
 
-module.exports.validation = [
-  check('id').trim().isLength({ min: 2, max: 60 }).withMessage("Id must be 2-60 characters long"),
-  check('name').trim().isLength({ min: 2, max: 75 }).withMessage("Name must be 2-60 characters long").optional(),
-  check('link').trim().isURL().withMessage("Invalid link").optional({nullable:true}),
-  check('description').trim().isLength({ min: 2, max: 256 }).withMessage("Invalid Description").optional({nullable:true}),
-  check('icon').trim().isLength({ min: 2, max: 60 }).withMessage("Invalid Icon").optional({nullable:true})
+export const validation = [
+  mongoId('id', 'Id must be a valid id'),
+  text('name', 2, 75, 'Name must be 2-75 characters long').optional(),
+  check('link').isString().bail().trim().isURL().withMessage('Invalid link').optional({ values: 'null' }),
+  text('description', 2, 256, 'Invalid Description').optional({ values: 'null' }),
+  text('icon', 2, 60, 'Invalid Icon').optional({ values: 'null' })
 ];
-module.exports.handler = async (req, res, next) => {
 
-  if(!req.validParams.name && !req.validParams.link){
-    throw({status:400,error:"Need something to update!"})
+export async function handler(req) {
+  const { name, link, description, icon } = req.validParams;
+
+  if (!name && !link) {
+    throw fail(400, 'Need something to update!');
   }
 
-  //find target item to update
-  let targetItem = await ItemModel.findOne({
-    owner : req.credentials._id,
-    _id : req.validParams.id
-  })
-
-  //save a copy so we can diff it later
-  let copy = JSON.parse(JSON.stringify(targetItem));
-
-  if(targetItem == null){
-    throw({status:400,error:"Target item not found"})
+  const item = await Item.findOne({ owner: req.credentials._id, _id: req.validParams.id });
+  if (!item) {
+    throw fail(400, 'Target item not found');
   }
 
-  //there always has to be a name so we explicitly check
-  if(req.validParams.name){
-    targetItem.name = req.validParams.name;
-  }
+  // keep a copy so notifications can diff before/after
+  const before = JSON.parse(JSON.stringify(item));
 
-  //either set it to what is passed in or default it back to null
-  targetItem.link = req.validParams.link ? req.validParams.link : null;
-  targetItem.description = req.validParams.description ? req.validParams.description : null;
-  
-  //if there is no icon it doesnt mean to wipe it, null passed in means wipe
-  if(req.body.icon){
-    targetItem.icon = IconWhitelist.iconNames.includes(req.body.icon) ? req.body.icon : null;
-  }
-  
+  // a name can't be blank, so it is only replaced when given
+  if (name) item.name = name;
+  // link and description are replaced wholesale: omitted means cleared
+  item.link = link || null;
+  item.description = description || null;
+  // omitted icon keeps the current one; an icon outside the whitelist clears it
+  if (icon) item.icon = iconNames.includes(icon) ? icon : null;
 
-  let updatedItem = await targetItem.save().then(async(data)=>{
-    return data;
-  }).catch(async(err)=>{
-    throw({status:503,error:err})
-  })
+  const updated = await item.save();
+  notificationService.itemUpdated(updated, before);
 
-  //notification service needs to know to create an update notification
-  notificationService.itemUpdated(updatedItem,copy);
-  //remove the claimed user so the owner of the list doesnt know who bought it
-  updatedItem = updatedItem.toObject();
-  delete(updatedItem.claimedUser);
+  // never reveal to the list owner who claimed the item
+  const response = updated.toObject();
+  delete response.claimedUser;
 
-  return {status:200,response:updatedItem}
+  return { status: 200, response };
 }
+
+export default { validation, handler };

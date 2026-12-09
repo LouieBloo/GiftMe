@@ -1,32 +1,23 @@
-const mongoose = require('mongoose');
-const ItemModel = mongoose.model('wishlist_item');
-const { check } = require('express-validator');
+import Item from '../../../models/wishlist-item.js';
+import { fail } from '../../../lib/errors.js';
+import { mongoId } from '../../../lib/validators.js';
 
-module.exports.validation = [
-  check('id').trim().isLength({ min: 2, max: 60 }).withMessage("Invalid Item Id")
-];
-module.exports.handler = async (req, res, next) => {
+export const validation = [mongoId('id', 'Invalid Item Id')];
 
-  //find the target items
-  let targetItem = await ItemModel.findOne({
-    _id : req.validParams.id,
-    "claimedUser._id":req.credentials._id,
-    purchased:{$eq:null}
-  }).catch(async(err)=>{
-    throw({status:400,error:err})
+export async function handler(req) {
+  const item = await Item.findOne({
+    _id: req.validParams.id,
+    'claimedUser._id': req.credentials._id,
+    purchased: { $eq: null }
   });
-
-  if(targetItem == null){
-    throw({status:400,error:"Target item not found or it is already purchased"})
+  if (!item) {
+    throw fail(400, 'Target item not found or it is already purchased');
   }
 
-  targetItem.purchase();
+  item.purchase();
+  await item.save();
 
-  await targetItem.save().then(async(data)=>{
-  }).catch(async (err) => {
-    throw ({ error: err })
-  });
-
-
-  return {status:200,response:targetItem}
+  return { status: 200, response: item };
 }
+
+export default { validation, handler };

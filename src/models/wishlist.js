@@ -1,32 +1,29 @@
-const mongoose = require('mongoose');
-const Schema = mongoose.Schema;
-const ObjectId = mongoose.Types.ObjectId;
+import mongoose from 'mongoose';
 
-var schema = new Schema({
-  name : {type:String},
-  owner:{type:Schema.Types.ObjectId,ref:'users',required:true},
-  items:[{type:Schema.Types.ObjectId,ref:'wishlist_item'}],
-  address:{type:String},
-  subscribers:[{
-    userId: {type:Schema.Types.ObjectId,ref:'users'},
-    subscribedOn: {type:Date,default:Date.now}
+const { Schema } = mongoose;
+
+const schema = new Schema({
+  name: { type: String },
+  owner: { type: Schema.Types.ObjectId, ref: 'users', required: true },
+  items: [{ type: Schema.Types.ObjectId, ref: 'wishlist_item' }],
+  address: { type: String },
+  subscribers: [{
+    userId: { type: Schema.Types.ObjectId, ref: 'users' },
+    subscribedOn: { type: Date, default: Date.now }
   }],
-  dateCreated:{type:Date,default:Date.now},
-  finishDate:{type:Date},
-  pendingNotificationJobId:{type:String}
+  dateCreated: { type: Date, default: Date.now },
+  finishDate: { type: Date },
+  pendingNotificationJobId: { type: String }
 });
 
 schema.methods.addSubscriber = function (userId) {
-  if(!this.subscribers.some(e => e.userId == userId)){
-    this.subscribers.push({userId:new ObjectId(userId)})
+  if (!this.subscribers.some(s => String(s.userId) === String(userId))) {
+    this.subscribers.push({ userId: new mongoose.Types.ObjectId(String(userId)) });
   }
 };
 
 schema.methods.removeSubscriber = function (userId) {
-  console.log(this.subscribers)
-  console.log(userId)
-  this.subscribers = this.subscribers.filter(subscriber => subscriber.userId != userId);
+  this.subscribers = this.subscribers.filter(s => String(s.userId) !== String(userId));
 };
 
-
-module.exports = mongoose.model('wishlist',schema);
+export default mongoose.model('wishlist', schema);

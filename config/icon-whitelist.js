@@ -1,4 +1,4 @@
-module.exports.iconNames = [
+export const iconNames = [
   'card_giftcard',
   'face',
   'devices',

@@ -1,35 +1,22 @@
-const mongoose = require('mongoose');
-const ItemModel = mongoose.model('wishlist_item');
-const ListModel = mongoose.model('wishlist');
-const { check } = require('express-validator');
+import List from '../../models/wishlist.js';
+import Item from '../../models/wishlist-item.js';
+import Engagement from '../../models/engagement.js';
+import { mongoId } from '../../lib/validators.js';
 
-module.exports.validation = [
-  check('id').trim().isLength({ min: 2, max: 60 }).withMessage("Id must be 2-60 characters long"),
-];
-module.exports.handler = async (req, res, next) => {
+export const validation = [mongoId('id', 'Id must be a valid id')];
 
-  let targetList = await ListModel.findOne({
-    _id : req.validParams.id,
-    owner : req.credentials._id
-  }).catch(async(err)=>{
-    throw({error:err})
-  })
+export async function handler(req) {
+  const { id } = req.validParams;
+  const owner = req.credentials._id;
 
-  if(targetList && targetList.items){
-    await ItemModel.deleteMany({
-      owner : req.credentials._id,
-      _id : {$in:targetList.items}
-    }).catch(async(err)=>{
-      throw({error:err})
-    })
+  const list = await List.findOne({ _id: id, owner });
+  if (list) {
+    await Item.deleteMany({ owner, _id: { $in: list.items } });
+    await Engagement.deleteMany({ list: list._id });
+    await List.deleteOne({ _id: id, owner });
   }
 
-  await ListModel.deleteOne({
-    _id : req.validParams.id,
-    owner : req.credentials._id
-  }).catch(async(err)=>{
-    throw({error:err})
-  })
-
-  return {status:200,response:{}}
+  return { status: 200, response: {} };
 }
+
+export default { validation, handler };

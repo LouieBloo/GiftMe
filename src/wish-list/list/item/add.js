@@ -1,63 +1,43 @@
-const mongoose = require('mongoose');
-const ItemModel = mongoose.model('wishlist_item');
-const ListModel = mongoose.model('wishlist');
-const { check } = require('express-validator');
-const IconWhitelist = require('../../../../config/icon-whitelist');
-const notificationService = require('../../../notifications/notification-service');
+import { check } from 'express-validator';
+import List from '../../../models/wishlist.js';
+import Item from '../../../models/wishlist-item.js';
+import { fail } from '../../../lib/errors.js';
+import { mongoId, text } from '../../../lib/validators.js';
+import { iconNames } from '../../../../config/icon-whitelist.js';
+import * as notificationService from '../../../notifications/notification-service.js';
 
-module.exports.validation = [
-  check('name').trim().isLength({ min: 2, max: 75 }).withMessage("Name must be 2-60 characters long"),
-  check('listId').trim().isLength({ min: 2, max: 60 }).withMessage("Invalid List Id"),
-  check('link').trim().isURL().withMessage("Invalid link").optional(),
-  check('description').trim().isLength({ min: 2, max: 60 }).withMessage("Invalid Description").optional(),
-  check('icon').trim().isLength({ min: 2, max: 60 }).withMessage("Invalid Icon").optional({nullable:true})
+export const validation = [
+  text('name', 2, 75, 'Name must be 2-75 characters long'),
+  mongoId('listId', 'Invalid List Id'),
+  check('link').isString().bail().trim().isURL().withMessage('Invalid link').optional(),
+  text('description', 2, 60, 'Invalid Description').optional(),
+  text('icon', 2, 60, 'Invalid Icon').optional({ values: 'null' })
 ];
-module.exports.handler = async (req, res, next) => {
 
-  //find the list this item will be linked to
-  let targetList = await ListModel.findOne({
-    owner : req.credentials._id,
-    _id : req.validParams.listId
-  }).catch(async(err)=>{
-    throw({status:400,error:err})
-  });
+export async function handler(req) {
+  const { name, listId, link, description, icon } = req.validParams;
 
-  if(targetList == null){
-    throw({status:400,error:"Target list not found"})
+  const list = await List.findOne({ owner: req.credentials._id, _id: listId });
+  if (!list) {
+    throw fail(400, 'Target list not found');
   }
 
-  //create the new list item
-  let newItem = new ItemModel();
-  newItem.owner = req.credentials._id;
-  newItem.name = req.validParams.name;
+  const item = new Item();
+  item.owner = req.credentials._id;
+  item.name = name;
+  if (link) item.link = link;
+  if (description) item.description = description;
+  if (icon) item.icon = iconNames.includes(icon) ? icon : null;
 
-  if(req.validParams.link){
-    newItem.link = req.validParams.link;
-  }
-  if(req.validParams.description){
-    newItem.description = req.validParams.description;
-  }
-  if(req.body.icon){
-    newItem.icon = IconWhitelist.iconNames.includes(req.body.icon) ? req.body.icon : null;
-  }
+  await item.save();
 
-  //save the new item
-  let createdItem = await newItem.save().then(async (data) => {
-    return data;
-  }).catch(async (err) => {
-    throw ({ error: err })
-  });
+  // newest items first
+  list.items.unshift(item._id);
+  await list.save();
 
-  //attach new item to list
-  targetList.items.unshift(createdItem._id);
-  await targetList.save().then(async(data)=>{
-  }).catch(async (err) => {
-    throw ({ error: err })
-  });
+  notificationService.itemCreated(item, list);
 
-
-  //tell notification service we have created an item
-  notificationService.itemCreated(createdItem,targetList);
-
-  return {status:201,response:createdItem}
+  return { status: 201, response: item };
 }
+
+export default { validation, handler };

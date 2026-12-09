@@ -1,11 +1,10 @@
 import { describe, it, expect, afterEach, vi } from 'vitest';
 import request from 'supertest';
-import { buildApp, models, bearer, oid, require, stubSave, fakeQuery } from './helpers.js';
-
-const notificationService = require('../src/notifications/notification-service');
-const engagementCreate = require('../src/engadgement/list/create');
+import { buildApp, models, bearer, oid, stubSave, fakeQuery } from './helpers.js';
+import * as notificationService from '../src/notifications/notification-service.js';
+import * as engagementCreate from '../src/engagement/list/create.js';
 const app = buildApp();
-const { List, Item } = models;
+const { List, Item, Engagement, User } = models;
 
 afterEach(() => vi.restoreAllMocks());
 
@@ -50,11 +49,24 @@ describe('GET /wishlist/:id', () => {
     expect(item.claimedUserMessage).toBeUndefined();
   });
 
-  it('shows the claimer to other logged-in users', async () => {
-    vi.spyOn(List, 'find').mockReturnValue(fakeQuery([mkList()]));
+  it('shows the claimer (looked up by name) to other logged-in users', async () => {
+    const list = mkList();
+    list.items[0].claimedUser = { _id: viewerId }; // as stored: id only
+    vi.spyOn(List, 'find').mockReturnValue(fakeQuery([list]));
+    const users = vi.spyOn(User, 'find').mockReturnValue(fakeQuery([{ _id: viewerId, name: 'viewer' }]));
     vi.spyOn(engagementCreate, 'viewList').mockResolvedValue();
     const res = await request(app).get(`/wishlist/${oid()}`).set(bearer(viewerId));
-    expect(res.body[0].items[0].claimedUser.name).toBe('viewer');
+    expect(res.body[0].items[0].claimedUser).toEqual({ _id: viewerId, name: 'viewer' });
+    expect(users).toHaveBeenCalledWith({ _id: { $in: [viewerId] } }, { name: 1 });
+  });
+
+  it('does not look up claimer names for owners or anonymous visitors', async () => {
+    const users = vi.spyOn(User, 'find');
+    vi.spyOn(List, 'find').mockImplementation(() => fakeQuery([mkList()]));
+    vi.spyOn(engagementCreate, 'viewList').mockResolvedValue();
+    await request(app).get(`/wishlist/${oid()}`).set(bearer(ownerId));
+    await request(app).get(`/wishlist/${oid()}`);
+    expect(users).not.toHaveBeenCalled();
   });
 
   it('only says "claimed" to anonymous visitors', async () => {
@@ -65,8 +77,25 @@ describe('GET /wishlist/:id', () => {
     expect(res.body[0].items[0].claimedUserMessage).toBeUndefined();
   });
 
+  it('does not crash on a list whose owner account was deleted', async () => {
+    vi.spyOn(List, 'find').mockReturnValue(fakeQuery([{ _id: oid(), owner: null, items: [{ claimedUser: { _id: oid() } }] }]));
+    vi.spyOn(User, 'find').mockReturnValue(fakeQuery([]));
+    vi.spyOn(engagementCreate, 'viewList').mockResolvedValue();
+    const res = await request(app).get(`/wishlist/${oid()}`).set(bearer());
+    expect(res.status).toBe(200);
+  });
+
+  it('only accepts whitelisted sort keys and valid ids', async () => {
+    vi.spyOn(List, 'find').mockReturnValue(fakeQuery([]));
+    expect((await request(app).post('/wishlist/query').set(bearer()).send({ owner: oid(), sort: '-name' })).status).toBe(200);
+    expect((await request(app).post('/wishlist/query').set(bearer()).send({ owner: oid(), sort: { $where: 'x' } })).status).toBe(422);
+    expect((await request(app).post('/wishlist/query').set(bearer()).send({ owner: { $ne: null } })).status).toBe(422);
+    expect((await request(app).get('/wishlist/not-an-id')).status).toBe(422);
+  });
+
   it('records a view engagement when a single list is returned', async () => {
     vi.spyOn(List, 'find').mockReturnValue(fakeQuery([mkList()]));
+    vi.spyOn(User, 'find').mockReturnValue(fakeQuery([]));
     const view = vi.spyOn(engagementCreate, 'viewList').mockResolvedValue();
     await request(app).get(`/wishlist/${oid()}`).set(bearer(viewerId));
     expect(view).toHaveBeenCalledTimes(1);
@@ -139,11 +168,23 @@ describe('DELETE /wishlist/:id', () => {
     vi.spyOn(List, 'findOne').mockReturnValue(fakeQuery({ items: itemIds }));
     const delItems = vi.spyOn(Item, 'deleteMany').mockReturnValue(fakeQuery({}));
     const delList = vi.spyOn(List, 'deleteOne').mockReturnValue(fakeQuery({}));
+    const delViews = vi.spyOn(Engagement, 'deleteMany').mockReturnValue(fakeQuery({}));
     const id = oid();
     const res = await request(app).delete(`/wishlist/${id}`).set(bearer(uid));
     expect(res.status).toBe(200);
     expect(delItems).toHaveBeenCalledWith({ owner: uid, _id: { $in: itemIds } });
     expect(delList).toHaveBeenCalledWith({ _id: id, owner: uid });
+    expect(delViews).toHaveBeenCalledTimes(1);
+  });
+
+  it("does nothing (and still 200s) for someone else's or a missing list", async () => {
+    vi.spyOn(List, 'findOne').mockReturnValue(fakeQuery(null));
+    const delItems = vi.spyOn(Item, 'deleteMany');
+    const delList = vi.spyOn(List, 'deleteOne');
+    const res = await request(app).delete(`/wishlist/${oid()}`).set(bearer());
+    expect(res.status).toBe(200);
+    expect(delItems).not.toHaveBeenCalled();
+    expect(delList).not.toHaveBeenCalled();
   });
 });
 
