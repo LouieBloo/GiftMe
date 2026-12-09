@@ -7,12 +7,12 @@ export const validation = [mongoId('id', 'Invalid Item Id')];
 export async function handler(req) {
   const item = await Item.findById(req.validParams.id);
   if (!item) {
-    throw fail(400, 'Target item not found');
+    throw fail(404, 'Target item not found');
   }
 
   // only the person who claimed it can release it
   if (!item.claimedUser?._id || String(item.claimedUser._id) !== String(req.credentials._id)) {
-    throw fail(405, "Cannot un-claim something you haven't claimed");
+    throw fail(403, "Cannot un-claim something you haven't claimed");
   }
 
   item.unClaim();

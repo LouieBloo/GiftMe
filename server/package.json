@@ -47,6 +47,6 @@
   },
   "type": "module",
   "engines": {
-    "node": ">=22"
+    "node": ">=26.15.0"
   }
 }

@@ -7,7 +7,7 @@ export const validation = [mongoId('id', 'Id must be a valid id')];
 export async function handler(req) {
   const list = await List.findOne({ _id: req.validParams.id });
   if (!list) {
-    throw fail(400, 'Target list not found');
+    throw fail(404, 'Target list not found');
   }
 
   list.removeSubscriber(req.credentials._id);

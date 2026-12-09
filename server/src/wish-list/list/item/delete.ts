@@ -13,7 +13,7 @@ export async function handler(req) {
   // only the item's owner may delete it
   const item = await Item.findOne({ _id: id, owner });
   if (!item) {
-    throw fail(400, 'Target item not found');
+    throw fail(404, 'Target item not found');
   }
   const snapshot = item.toObject();
 

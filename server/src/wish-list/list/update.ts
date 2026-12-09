@@ -13,21 +13,21 @@ export const validation = [
 export async function handler(req) {
   const list = await List.findOne({ owner: req.credentials._id, _id: req.validParams.id });
   if (!list) {
-    throw fail(400, 'Target List not found');
+    throw fail(404, 'Target list not found');
   }
 
   // keep a copy so notifications can diff before/after
   const before = JSON.parse(JSON.stringify(list));
 
   if (req.validParams.name) list.name = req.validParams.name;
-  // no address = clear it (the client always sends the full form)
-  list.address = req.validParams.address || null;
+  // true PATCH: omitted = unchanged, null = clear
+  if (req.body && 'address' in req.body) list.address = req.validParams.address || null;
   if (req.validParams.finishDate) list.finishDate = req.validParams.finishDate;
 
   const updated = await list.save();
   notificationService.listUpdated(updated, before);
 
-  return { status: 201, response: updated };
+  return { status: 200, response: updated };
 }
 
 export default { validation, handler };

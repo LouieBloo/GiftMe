@@ -38,7 +38,7 @@ export class ClaimModalComponent implements OnInit {
         this.finishEditing();
       },error=>{
         console.log("Error: ",error);
-        this.notifierService.notify("error","Error claiming item: " + error.error);
+        this.notifierService.notify("error","Error claiming item: " + (error.error?.error?.message ?? error.message));
       })
     }
     //if not logged in show login modal
@@ -55,7 +55,7 @@ export class ClaimModalComponent implements OnInit {
       this.finishEditing();
     },error=>{
       console.log("Error: ",error);
-      this.notifierService.notify("error","Error un-claiming item: " + error.error);
+      this.notifierService.notify("error","Error un-claiming item: " + (error.error?.error?.message ?? error.message));
     })
   }
 

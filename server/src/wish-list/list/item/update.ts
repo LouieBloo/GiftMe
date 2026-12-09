@@ -10,19 +10,21 @@ export const validation = [
   text('name', 2, 75, 'Name must be 2-75 characters long').optional(),
   check('link').isString().bail().trim().isURL().withMessage('Invalid link').optional({ values: 'null' }),
   text('description', 2, 256, 'Invalid Description').optional({ values: 'null' }),
-  text('icon', 2, 60, 'Invalid Icon').optional({ values: 'null' })
+  check('icon').isString().bail().isIn(iconNames).withMessage('Invalid Icon').optional({ values: 'null' })
 ];
 
 export async function handler(req) {
   const { name, link, description, icon } = req.validParams;
 
-  if (!name && !link) {
+  // presence is read from the raw body: matchedData drops explicit nulls
+  const body = req.body ?? {};
+  if (!['name', 'link', 'description', 'icon'].some(k => k in body)) {
     throw fail(400, 'Need something to update!');
   }
 
   const item = await Item.findOne({ owner: req.credentials._id, _id: req.validParams.id });
   if (!item) {
-    throw fail(400, 'Target item not found');
+    throw fail(404, 'Target item not found');
   }
 
   // keep a copy so notifications can diff before/after
@@ -30,11 +32,10 @@ export async function handler(req) {
 
   // a name can't be blank, so it is only replaced when given
   if (name) item.name = name;
-  // link and description are replaced wholesale: omitted means cleared
-  item.link = link || null;
-  item.description = description || null;
-  // omitted icon keeps the current one; an icon outside the whitelist clears it
-  if (icon) item.icon = iconNames.includes(icon) ? icon : null;
+  // true PATCH: omitted = unchanged, null = clear
+  if ('link' in body) item.link = link || null;
+  if ('description' in body) item.description = description || null;
+  if ('icon' in body) item.icon = icon || null;
 
   const updated = await item.save();
   notificationService.itemUpdated(updated, before);

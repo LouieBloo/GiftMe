@@ -36,7 +36,7 @@ describe('POST /users/register', () => {
     vi.spyOn(User, 'findOne').mockReturnValue(fakeQuery(await existingUser()));
     const res = await request(app).post('/api/users/register').send({ name: 'Bob', email: 'bob@example.com', password: 'password123' });
     expect(res.status).toBe(403);
-    expect(res.body).toEqual({ email: { msg: 'Email Exists' } });
+    expect(res.body).toEqual({ error: { email: { msg: 'Email Exists' } }, status: 403 });
   });
 
   it('403s (not 500) when a concurrent registration wins the unique index', async () => {

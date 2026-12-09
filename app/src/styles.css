@@ -114,6 +114,9 @@ i{
     animation-duration: 0.4s;
 }
 .modal{
+    /* ng-bootstrap 21 sets the backdrop to z-index 1055 (Bootstrap 5 value),
+       but Bootstrap 4's .modal is 1050, which left the backdrop on top. */
+    z-index: 1060 !important;
     animation-name: fadeIn;
     animation-duration: 0.35s;
 }

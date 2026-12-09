@@ -63,7 +63,7 @@ export class MyListsComponent implements OnInit {
     }else{
       this.editable = false;
     }
-    let params: SearchParameter = { sort: { dateCreated: -1 }, owner: ownerId };
+    let params: SearchParameter = { sort: '-dateCreated', owner: ownerId };
     this.wishListService.get(params).subscribe(result => {
       if (result && result.length > 0) {
         this.allLists = result;

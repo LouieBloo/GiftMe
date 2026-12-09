@@ -16,10 +16,10 @@ export async function handler(req) {
 
   const item = await Item.findById(id);
   if (!item) {
-    throw fail(400, 'Target item not found');
+    throw fail(404, 'Target item not found');
   }
   if (String(item.owner) === String(userId)) {
-    throw fail(405, 'You own this item!');
+    throw fail(403, 'You own this item!');
   }
 
   // Claim atomically so two people clicking at once can't both win. Without `force`
@@ -32,7 +32,7 @@ export async function handler(req) {
     { returnDocument: 'after' }
   );
   if (!claimed) {
-    throw fail(405, 'Item is already claimed');
+    throw fail(409, 'Item is already claimed');
   }
 
   // claiming an item subscribes the user to the list's updates

@@ -22,12 +22,14 @@ export async function handler(req) {
   if (Object.keys(filter).length === 0) {
     throw fail(400, 'No filter');
   }
+  const single = Boolean(req.validParams.id) && !req.validParams.owner;
 
   let query = List.find(filter)
     .populate('owner', { name: 1 })
     .populate('items');
   if (req.validParams.sort) query = query.sort(req.validParams.sort);
   const lists = await query.lean();
+  if (single && lists.length === 0) throw fail(404, 'List not found');
 
   await nameClaimers(lists, req.credentials);
   hideClaimers(lists, req.credentials);

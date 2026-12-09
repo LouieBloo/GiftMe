@@ -2,8 +2,13 @@
   "name": "giftme",
   "version": "0.0.0",
   "private": true,
-  "workspaces": ["shared", "server", "app"],
+  "workspaces": [
+    "shared",
+    "server",
+    "app"
+  ],
   "scripts": {
+    "dev": "concurrently -k -n server,app -c blue,magenta \"npm:dev:server\" \"npm:dev:app\"",
     "dev:server": "npm run dev -w server",
     "dev:app": "npm start -w app",
     "build": "npm run build -w app && npm run build -w server",
@@ -13,5 +18,10 @@
     "lint": "npm run lint -w server",
     "typecheck": "npm run typecheck -w shared && npm run typecheck -w server && npx -w app tsc -p tsconfig.app.json --noEmit"
   },
-  "engines": { "node": ">=22" }
+  "engines": {
+    "node": ">=26.15.0"
+  },
+  "devDependencies": {
+    "concurrently": "^10.1.0"
+  }
 }

@@ -60,6 +60,11 @@
                 }
               ]
             },
+            "development": {
+              "optimization": false,
+              "extractLicenses": false,
+              "sourceMap": true
+            },
             "testing": {
               "aot": false,
               "optimization": false,
@@ -74,18 +79,18 @@
         "serve": {
           "builder": "@angular/build:dev-server",
           "options": {
-            "browserTarget": "GiftMeClient:build"
+            "buildTarget": "GiftMeClient:build:development"
           },
           "configurations": {
             "production": {
-              "browserTarget": "GiftMeClient:build:production"
+              "buildTarget": "GiftMeClient:build:production"
             }
           }
         },
         "extract-i18n": {
           "builder": "@angular/build:extract-i18n",
           "options": {
-            "browserTarget": "GiftMeClient:build"
+            "buildTarget": "GiftMeClient:build"
           }
         },
         "test": {

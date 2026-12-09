@@ -10,8 +10,8 @@ export const validation = [
   text('name', 2, 75, 'Name must be 2-75 characters long'),
   mongoId('listId', 'Invalid List Id'),
   check('link').isString().bail().trim().isURL().withMessage('Invalid link').optional(),
-  text('description', 2, 60, 'Invalid Description').optional(),
-  text('icon', 2, 60, 'Invalid Icon').optional({ values: 'null' })
+  text('description', 2, 256, 'Description must be 2-256 characters long').optional(),
+  check('icon').isString().bail().isIn(iconNames).withMessage('Invalid Icon').optional({ values: 'null' })
 ];
 
 export async function handler(req) {
@@ -19,7 +19,7 @@ export async function handler(req) {
 
   const list = await List.findOne({ owner: req.credentials._id, _id: listId });
   if (!list) {
-    throw fail(400, 'Target list not found');
+    throw fail(404, 'Target list not found');
   }
 
   const item = new Item();
@@ -27,7 +27,7 @@ export async function handler(req) {
   item.name = name;
   if (link) item.link = link;
   if (description) item.description = description;
-  if (icon) item.icon = iconNames.includes(icon) ? icon : null;
+  if (icon) item.icon = icon;
 
   await item.save();
 

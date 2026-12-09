@@ -100,7 +100,7 @@ describe('route manager', () => {
     vi.spyOn(models.List, 'exists').mockResolvedValue(null);
     const res = await request(app).get(`/api/wishlist/${oid()}/exists`);
     expect(res.status).toBe(404);
-    expect(res.body).toBe('Not Found');
+    expect(res.body).toEqual({ error: { message: 'Not Found' }, status: 404 });
   });
 
   it('turns unexpected errors into a generic 500 without leaking details', async () => {

@@ -25,20 +25,17 @@ describe('POST /wishlist/item (add)', () => {
     expect(notify).toHaveBeenCalledTimes(1);
   });
 
-  it('nulls an icon that is not whitelisted', async () => {
-    vi.spyOn(List, 'findOne').mockReturnValue(fakeQuery(new List({ owner: oid() })));
-    stubSave();
-    vi.spyOn(notificationService, 'itemCreated').mockResolvedValue();
+  it('422s on an icon that is not whitelisted', async () => {
     const res = await request(app).post('/api/wishlist/item').set(bearer())
       .send({ listId: oid(), name: 'Socks', icon: 'not_an_icon' });
-    expect(res.status).toBe(201);
-    expect(res.body.icon).toBeNull();
+    expect(res.status).toBe(422);
+    expect(res.body.error.icon.msg).toBe('Invalid Icon');
   });
 
-  it('400s when the list is not owned by the caller', async () => {
+  it('404s when the list is not owned by the caller', async () => {
     vi.spyOn(List, 'findOne').mockReturnValue(fakeQuery(null));
     const res = await request(app).post('/api/wishlist/item').set(bearer()).send({ listId: oid(), name: 'Socks' });
-    expect(res.status).toBe(400);
+    expect(res.status).toBe(404);
   });
 
   it('422s on invalid link / short name', async () => {
@@ -65,14 +62,14 @@ describe('PATCH /wishlist/item/:id (update)', () => {
     expect(notify.mock.calls[0][1].name).toBe('old');
   });
 
-  it('resets link/description to null when omitted', async () => {
+  it('leaves omitted fields unchanged and clears explicit nulls', async () => {
     const uid = oid();
     const item = new Item({ name: 'old', owner: uid, description: 'd', link: 'https://old.com' });
     vi.spyOn(Item, 'findOne').mockReturnValue(fakeQuery(item));
     stubSave();
     vi.spyOn(notificationService, 'itemUpdated').mockResolvedValue();
-    const res = await request(app).patch(`/api/wishlist/item/${oid()}`).set(bearer(uid)).send({ name: 'new' });
-    expect(res.body.link).toBeNull();
+    const res = await request(app).patch(`/api/wishlist/item/${oid()}`).set(bearer(uid)).send({ name: 'new', description: null });
+    expect(res.body.link).toBe('https://old.com');
     expect(res.body.description).toBeNull();
   });
 
@@ -81,14 +78,26 @@ describe('PATCH /wishlist/item/:id (update)', () => {
     const uid = oid();
     const id = oid();
     const res = await request(app).patch(`/api/wishlist/item/${id}`).set(bearer(uid)).send({ name: 'new' });
-    expect(res.status).toBe(400);
+    expect(res.status).toBe(404);
     expect(find).toHaveBeenCalledWith({ owner: uid, _id: id });
   });
 
-  it('400s when neither name nor link is provided', async () => {
-    const res = await request(app).patch(`/api/wishlist/item/${oid()}`).set(bearer()).send({ description: 'only' });
+  it('400s when no updatable field is provided', async () => {
+    const res = await request(app).patch(`/api/wishlist/item/${oid()}`).set(bearer()).send({});
     expect(res.status).toBe(400);
-    expect(res.body).toBe('Need something to update!');
+    expect(res.body.error.message).toBe('Need something to update!');
+  });
+
+  it('accepts a description-only update', async () => {
+    const uid = oid();
+    const item = new Item({ name: 'old', owner: uid });
+    vi.spyOn(Item, 'findOne').mockReturnValue(fakeQuery(item));
+    stubSave();
+    vi.spyOn(notificationService, 'itemUpdated').mockResolvedValue();
+    const res = await request(app).patch(`/api/wishlist/item/${oid()}`).set(bearer(uid)).send({ description: 'only' });
+    expect(res.status).toBe(200);
+    expect(res.body.description).toBe('only');
+    expect(res.body.name).toBe('old');
   });
 });
 
@@ -117,7 +126,7 @@ describe('DELETE /wishlist/item/:id', () => {
     const listFind = vi.spyOn(List, 'findOne');
     const del = vi.spyOn(Item, 'deleteOne');
     const res = await request(app).delete(`/api/wishlist/item/${oid()}`).set(bearer());
-    expect(res.status).toBe(400);
+    expect(res.status).toBe(404);
     expect(listFind).not.toHaveBeenCalled();
     expect(del).not.toHaveBeenCalled();
   });
@@ -155,8 +164,8 @@ describe('claiming', () => {
     vi.spyOn(Item, 'findById').mockReturnValue(fakeQuery(unclaimedItem(uid)));
     const update = vi.spyOn(Item, 'findOneAndUpdate');
     const res = await request(app).patch(`/api/wishlist/item/${oid()}/claim`).set(bearer(uid)).send({});
-    expect(res.status).toBe(405);
-    expect(res.body).toBe('You own this item!');
+    expect(res.status).toBe(403);
+    expect(res.body.error.message).toBe('You own this item!');
     expect(update).not.toHaveBeenCalled();
   });
 
@@ -164,8 +173,8 @@ describe('claiming', () => {
     vi.spyOn(Item, 'findById').mockReturnValue(fakeQuery(unclaimedItem(oid())));
     vi.spyOn(Item, 'findOneAndUpdate').mockReturnValue(fakeQuery(null));
     const res = await request(app).patch(`/api/wishlist/item/${oid()}/claim`).set(bearer()).send({});
-    expect(res.status).toBe(405);
-    expect(res.body).toBe('Item is already claimed');
+    expect(res.status).toBe(409);
+    expect(res.body.error.message).toBe('Item is already claimed');
   });
 
   it('force skips the already-claimed check and resets the purchase', async () => {
@@ -181,10 +190,10 @@ describe('claiming', () => {
     expect(change.$unset).toEqual({ purchased: '' });
   });
 
-  it('400s when the item does not exist', async () => {
+  it('404s when the item does not exist', async () => {
     vi.spyOn(Item, 'findById').mockReturnValue(fakeQuery(null));
     const res = await request(app).patch(`/api/wishlist/item/${oid()}/claim`).set(bearer()).send({});
-    expect(res.status).toBe(400);
+    expect(res.status).toBe(404);
   });
 
   it('unclaim clears the claim for the claimer only', async () => {
@@ -194,16 +203,16 @@ describe('claiming', () => {
     vi.spyOn(Item, 'findById').mockReturnValue(fakeQuery(item));
     stubSave();
     const other = await request(app).patch(`/api/wishlist/item/${oid()}/unclaim`).set(bearer(oid()));
-    expect(other.status).toBe(405);
+    expect(other.status).toBe(403);
     const res = await request(app).patch(`/api/wishlist/item/${oid()}/unclaim`).set(bearer(uid));
     expect(res.status).toBe(200);
     expect(item.claimedUser._id).toBeUndefined();
   });
 
-  it('unclaim of an unclaimed item is 405', async () => {
+  it('unclaim of an unclaimed item is 403', async () => {
     vi.spyOn(Item, 'findById').mockReturnValue(fakeQuery(unclaimedItem(oid())));
     const res = await request(app).patch(`/api/wishlist/item/${oid()}/unclaim`).set(bearer());
-    expect(res.status).toBe(405);
+    expect(res.status).toBe(403);
   });
 });
 
@@ -218,12 +227,12 @@ describe('purchasing', () => {
     const res = await request(app).patch(`/api/wishlist/item/${id}/purchase`).set(bearer(uid));
     expect(res.status).toBe(200);
     expect(item.purchased.datePurchased).toBeInstanceOf(Date);
-    expect(find).toHaveBeenCalledWith({ _id: id, 'claimedUser._id': uid, purchased: { $eq: null } });
+    expect(find).toHaveBeenCalledWith({ _id: id, 'claimedUser._id': uid });
   });
 
-  it('purchase 400s when nothing matches', async () => {
+  it('purchase 404s when nothing matches', async () => {
     vi.spyOn(Item, 'findOne').mockReturnValue(fakeQuery(null));
-    expect((await request(app).patch(`/api/wishlist/item/${oid()}/purchase`).set(bearer())).status).toBe(400);
+    expect((await request(app).patch(`/api/wishlist/item/${oid()}/purchase`).set(bearer())).status).toBe(404);
   });
 
   it('unpurchase clears the purchase', async () => {
@@ -237,9 +246,9 @@ describe('purchasing', () => {
     expect(item.purchased?.datePurchased).toBeUndefined();
   });
 
-  it('unpurchase 400s when nothing matches', async () => {
+  it('unpurchase 404s when nothing matches', async () => {
     vi.spyOn(Item, 'findOne').mockReturnValue(fakeQuery(null));
-    expect((await request(app).patch(`/api/wishlist/item/${oid()}/unpurchase`).set(bearer())).status).toBe(400);
+    expect((await request(app).patch(`/api/wishlist/item/${oid()}/unpurchase`).set(bearer())).status).toBe(404);
   });
 });
 

@@ -96,7 +96,7 @@ export class ListItemSingleComponent implements OnInit {
         this.deleteCallback(this.item,this.index);
       },error=>{
         console.error("error deleting item: ",error);
-        this.notifierService.notify("error","Error deleting item: " + error.error);
+        this.notifierService.notify("error","Error deleting item: " + (error.error?.error?.message ?? error.message));
       })
     }else{
       this.deleteCallback(this.item,this.index);
@@ -117,7 +117,7 @@ export class ListItemSingleComponent implements OnInit {
       this.notifierService.notify("success","Item Marked as Bought!");
     },error=>{
       console.log("Error: ",error);
-      this.notifierService.notify("error","Error purchasing item: " + error.error);
+      this.notifierService.notify("error","Error purchasing item: " + (error.error?.error?.message ?? error.message));
     })
   }
 
@@ -127,7 +127,7 @@ export class ListItemSingleComponent implements OnInit {
       this.notifierService.notify("success","Item Marked as Un-Bought!");
     },error=>{
       console.log("Error: ",error);
-      this.notifierService.notify("error","Error un-Purchased item: " + error.error);
+      this.notifierService.notify("error","Error un-Purchased item: " + (error.error?.error?.message ?? error.message));
     })
   }
 

@@ -102,12 +102,18 @@ describe('GET /wishlist/:id', () => {
   });
 
   it('queries by id', async () => {
-    const find = vi.spyOn(List, 'find').mockReturnValue(fakeQuery([]));
     const id = oid();
+    const find = vi.spyOn(List, 'find').mockReturnValue(fakeQuery([{ _id: id, owner: { _id: oid() }, items: [] }]));
     const res = await request(app).get(`/api/wishlist/${id}`);
     expect(res.status).toBe(200);
-    expect(res.body).toEqual([]);
+    expect(res.body).toHaveLength(1);
     expect(find).toHaveBeenCalledWith({ _id: id });
+  });
+
+  it('404s for a missing list', async () => {
+    vi.spyOn(List, 'find').mockReturnValue(fakeQuery([]));
+    const res = await request(app).get(`/api/wishlist/${oid()}`);
+    expect(res.status).toBe(404);
   });
 });
 
@@ -123,7 +129,7 @@ describe('POST /wishlist/query', () => {
   it('400s when no filter is given', async () => {
     const res = await request(app).post('/api/wishlist/query').set(bearer()).send({});
     expect(res.status).toBe(400);
-    expect(res.body).toBe('No filter');
+    expect(res.body.error.message).toBe('No filter');
   });
 });
 
@@ -138,26 +144,28 @@ describe('PATCH /wishlist/:id (update)', () => {
     const notify = vi.spyOn(notificationService, 'listUpdated').mockResolvedValue();
     const res = await request(app).patch(`/api/wishlist/${oid()}`).set(bearer(uid))
       .send({ name: 'new', address: 'new addr', finishDate: '2030-01-01' });
-    expect(res.status).toBe(201);
+    expect(res.status).toBe(200);
     expect(res.body.name).toBe('new');
     expect(res.body.address).toBe('new addr');
     expect(notify).toHaveBeenCalledTimes(1);
     expect(notify.mock.calls[0][1].name).toBe('old'); // diff baseline is the pre-update copy
   });
 
-  it('clears the address when none is sent (full-replace semantics)', async () => {
+  it('keeps the address when omitted and clears it on null', async () => {
     const uid = oid();
     vi.spyOn(List, 'findOne').mockReturnValue(fakeQuery(mk(uid)));
     stubSave();
     vi.spyOn(notificationService, 'listUpdated').mockResolvedValue();
-    const res = await request(app).patch(`/api/wishlist/${oid()}`).set(bearer(uid)).send({ name: 'new' });
-    expect(res.body.address).toBeNull();
+    const kept = await request(app).patch(`/api/wishlist/${oid()}`).set(bearer(uid)).send({ name: 'new' });
+    expect(kept.body.address).toBe('old addr');
+    const cleared = await request(app).patch(`/api/wishlist/${oid()}`).set(bearer(uid)).send({ address: null });
+    expect(cleared.body.address).toBeNull();
   });
 
-  it('400s when the list is not found / not owned', async () => {
+  it('404s when the list is not found / not owned', async () => {
     vi.spyOn(List, 'findOne').mockReturnValue(fakeQuery(null));
     const res = await request(app).patch(`/api/wishlist/${oid()}`).set(bearer()).send({ name: 'new' });
-    expect(res.status).toBe(400);
+    expect(res.status).toBe(404);
   });
 });
 
@@ -177,12 +185,12 @@ describe('DELETE /wishlist/:id', () => {
     expect(delViews).toHaveBeenCalledTimes(1);
   });
 
-  it("does nothing (and still 200s) for someone else's or a missing list", async () => {
+  it("404s and deletes nothing for someone else's or a missing list", async () => {
     vi.spyOn(List, 'findOne').mockReturnValue(fakeQuery(null));
     const delItems = vi.spyOn(Item, 'deleteMany');
     const delList = vi.spyOn(List, 'deleteOne');
     const res = await request(app).delete(`/api/wishlist/${oid()}`).set(bearer());
-    expect(res.status).toBe(200);
+    expect(res.status).toBe(404);
     expect(delItems).not.toHaveBeenCalled();
     expect(delList).not.toHaveBeenCalled();
   });
@@ -213,7 +221,7 @@ describe('subscribers', () => {
 
   it('400s when the list does not exist', async () => {
     vi.spyOn(List, 'findOne').mockReturnValue(fakeQuery(null));
-    expect((await request(app).post(`/api/wishlist/${oid()}/subscriber`).set(bearer())).status).toBe(400);
-    expect((await request(app).delete(`/api/wishlist/${oid()}/subscriber`).set(bearer())).status).toBe(400);
+    expect((await request(app).post(`/api/wishlist/${oid()}/subscriber`).set(bearer())).status).toBe(404);
+    expect((await request(app).delete(`/api/wishlist/${oid()}/subscriber`).set(bearer())).status).toBe(404);
   });
 });
