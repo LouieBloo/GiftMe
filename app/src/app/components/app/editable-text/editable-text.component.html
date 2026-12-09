@@ -1,0 +1,19 @@
+@if (editing) {
+  <textarea appAutofocus rows="1" #input type="text" class="" [readonly]="!editable" [ngClass]="{'editableText':editable}" [ngStyle]="{'font-size': fontSize,'color':fontColor,'width':width,'text-align':textAlign ? textAlign : 'center'}" [(ngModel)]="text" (focusout)="finishEditing()" (keydown.enter)="finishEditing()" ></textarea>
+}
+@if (!editing) {
+  <h6 [ngStyle]="{'font-size': fontSize,'color':fontColor,'text-align':textAlign ? textAlign : 'center'}" [ngClass]="{'editableText':editable}" class="mb-0" (click)="clicked()">
+    @if (text) {
+      @if (hyphen) {
+        <span>- </span>
+        }{{text}}
+      } @else {
+        @if (editable) {
+          <div>{{defaultText}}</div>
+        }
+        @if (!editable) {
+          <div></div>
+        }
+      }
+    </h6>
+  }

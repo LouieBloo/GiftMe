@@ -1,0 +1,61 @@
+<div class="row">
+  <div class="col-12">
+    <form [formGroup]="formData" (ngSubmit)="onSubmit(formData.value)">
+      <div class="form-group mb-1">
+        <input formControlName="email" required type="email" class="form-control" aria-describedby="emailHelp"
+          placeholder="Email">
+        @if (email.invalid && (email.dirty )) {
+          <div class="alert alert-danger">
+            @if (email.errors.required) {
+              <div>
+                Email is required.
+              </div>
+            }
+          </div>
+        }
+        @if (error?.email?.msg) {
+          <div class="alert alert-danger">
+            {{error.email.msg}}
+          </div>
+        }
+      </div>
+      @if (showingPassword) {
+        <div class="form-group">
+          <input formControlName="password" required type="password" class="form-control" placeholder="Password">
+          @if (password.invalid && (password.dirty)) {
+            <div class="alert alert-danger">
+              @if (password.errors.required) {
+                <div>
+                  Password is required.
+                </div>
+              }
+            </div>
+          }
+          @if (error?.password?.msg) {
+            <div class="alert alert-danger">
+              {{error.password.msg}}
+            </div>
+          }
+        </div>
+      }
+      @if (showingPassword) {
+        <div class="form-group">
+          <button type="button" class="noBorder noBackground themeFontColorBold" (click)="resetPasswordClicked()">Forgot Password?</button>
+        </div>
+      }
+      <div class="row d-flex justify-content-center">
+        <button id="submit"  [disabled]="email.invalid || (showingPassword && password.invalid)" type="submit" class="btn">{{submitButtonText}}</button>
+      </div>
+      @if (successMessage) {
+        <div class="row">
+          <div class="col-12">
+            <div class="alert alert-success">
+              {{successMessage}}
+            </div>
+          </div>
+        </div>
+      }
+
+    </form>
+  </div>
+</div>

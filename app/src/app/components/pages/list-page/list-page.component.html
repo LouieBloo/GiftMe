@@ -1,0 +1,99 @@
+@if (loading) {
+  <div class="row">
+    <div class="col-12 d-flex justify-content-center">
+      <app-loading-spinner></app-loading-spinner>
+    </div>
+  </div>
+} @else {
+  <div class="row ">
+    <div class="col-12" id="main">
+      @if (isMyList) {
+        <div class="row" id="saveListIdDiv">
+          <div class="col-12">
+            <button class="btn  bold d-flex align-items-center" (click)="toggleEditable()" [ngClass]="{'themeFontColorMuted':!editable,'text-success':editable}"><i
+              class="material-icons mr-2">
+              {{editable ? 'save' : 'create'}}
+            </i> {{editable ? 'Save' : 'Edit'}}
+          </button>
+        </div>
+      </div>
+    }
+    <div class="row" id="shadowRow">
+      <div class="col-12 pb-2">
+        <div class="row mt-4">
+          <div class="col-12 d-flex justify-content-center mt-2">
+            <app-editable-text default="Tap To Edit Title" [text]="list.name" [finishCallback]="nameEdited"
+              fontSize="2rem" fontColor="#4c4c4c" [editable]="editable" width="360px" #titleTooltip="ngbTooltip"
+              ngbTooltip="Tap any part of the list to edit" placement="top" triggers="manual"
+            [autoClose]="true"></app-editable-text>
+          </div>
+        </div>
+        @if (editable || list.address) {
+          <div class="row">
+            <div class="col-12 d-flex justify-content-center align-items-center">
+              <app-editable-text id="address" default="Tap To Edit Address" [finishCallback]="addressEdited"
+              fontSize="1rem" fontColor="#ababab" [(text)]="list.address" [editable]="editable" width="360px"></app-editable-text>
+            </div>
+          </div>
+        }
+        <div class="row mt-3">
+          <div class="col-12 d-flex justify-content-center">
+            <button class="btn purpleColor bold copyListIdButton" (click)="copyMessage(list._id)"><i
+              class="material-icons">
+              mobile_screen_share
+            </i> Share
+          </button>
+          <button class="btn themeFontColorBold bold ml-2 copyListIdButton" (click)="subscribeClicked()" [attr.disabled]="isMyList ? '' : null"><i
+            class="material-icons">
+            add_alert
+          </i> {{getSubscribedString()}}
+        </button>
+      </div>
+    </div>
+    <div class="row mt-4 pt-3">
+      <div class="col-6">
+        @if (editable || list.finishDate) {
+          <div class="row">
+            <div class="col-12" id="dateTitle">
+              <h6 class="mb-0 ml-2 primaryFontColor">Finish Date:</h6>
+            </div>
+            <div class="col-12 d-flex justify-content-start align-items-center">
+              <!-- <label for="finishDate" class="secondaryFontColor mb-0">Finishing:</label> -->
+              <div class="">
+                <button id="calendarButton" class="primaryFontColor pl-0" (click)="editable && finishDatePicker.toggle()"
+                  type="button"><i class="material-icons">
+                  calendar_today
+                </i></button>
+              </div>
+              <input [readOnly]="!editable" class="form-control text-center pl-0 pr-0 bold"
+                [ngClass]="{'readOnlyDate':!editable}" placeholder="dd-mm-yyyy" id="finishDate"
+                name="finishDate" [(ngModel)]="list.datePickerDate" (dateSelect)="finishDateChanged()"
+                ngbDatepicker #finishDatePicker="ngbDatepicker" (click)="editable && finishDatePicker.toggle()">
+            </div>
+          </div>
+        }
+      </div>
+      <div class="col-6">
+        <div class="row h-100">
+          <a class="col-12 d-flex justify-content-end align-items-top" id="listOwnerName"
+            [routerLink]="'/wishlists/owner/' + list.owner._id">
+            <i class="material-icons mr-2 themeFontColorMuted">face</i>
+            <span class="themeFontColorMuted mb-0 mr-1 bold text-center">{{editable
+            ? 'Your List' : list.owner.name | titlecase}}</span>
+          </a>
+        </div>
+      </div>
+    </div>
+  </div>
+</div>
+<hr>
+  <div class="row">
+    <div class="col-12">
+      @if (list?._id) {
+        <app-list-item-container [list]="list" [editable]="editable"></app-list-item-container>
+      }
+    </div>
+  </div>
+</div>
+</div>
+}

@@ -1,0 +1,47 @@
+<ng-template #content let-modal>
+  <div class="main">
+    <div class="modal-header">
+      <app-close class="close pl-0 pb-0 pr-1 pt-2" aria-label="Close" (callback)="modal.dismiss('Cross click')">
+      </app-close>
+    </div>
+    <div class="modal-body pt-0 mb-1">
+
+      <div class="row mt-4 mb-4">
+        <div class="col-12">
+          @if (activeTabId =='registerTab') {
+            <h3 class="primaryFontColor text-center">Lets get you signed up!</h3>
+            <h5 class="secondaryFontColor text-center">You need an account to save...</h5>
+          } @else {
+            <h3 class="primaryFontColor text-center">Welcome back!</h3>
+            <h5 class="secondaryFontColor text-center">You look great today</h5>
+          }
+          <ng-template #registerHeader >
+            <h3 class="primaryFontColor text-center">Lets get you signed up!</h3>
+            <h5 class="secondaryFontColor text-center">You need an account to save...</h5>
+          </ng-template>
+          <ng-template #loginHeader>
+            <h3 class="primaryFontColor text-center">Welcome back!</h3>
+            <h5 class="secondaryFontColor text-center">You look great today</h5>
+          </ng-template>
+        </div>
+      </div>
+
+      <ul ngbNav #nav="ngbNav" [(activeId)]="activeTabId" [destroyOnHide]="true" class="nav-tabs nav-justified">
+        <li ngbNavItem="registerTab">
+          <a ngbNavLink>Register</a>
+          <ng-template ngbNavContent>
+            <app-register (finishCallback)="modal.dismiss('Cross click')"></app-register>
+          </ng-template>
+        </li>
+
+        <li ngbNavItem="loginTab">
+          <a ngbNavLink>Login</a>
+          <ng-template ngbNavContent>
+            <app-login (finishCallback)="modal.dismiss('Cross click')"></app-login>
+          </ng-template>
+        </li>
+      </ul>
+      <div [ngbNavOutlet]="nav"></div>
+    </div>
+  </div>
+</ng-template>

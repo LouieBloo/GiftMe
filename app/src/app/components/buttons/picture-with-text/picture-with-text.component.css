@@ -1,0 +1,23 @@
+#main{
+    display:block;
+    max-width:285px;
+    max-height:243px;
+    width:100%;
+    margin-left:auto;
+    margin-right:auto; 
+    background-color:#ffffff00;
+    box-shadow: 0 0px 5px rgba(0,0,0,.3);
+}
+
+#mainImg{
+    max-width:152px;
+    max-height:152px;
+    width:100%;
+}
+
+#text{
+    font-size: 1.5rem;
+}
+i{
+    font-size:5.8rem;
+}

@@ -1,0 +1,70 @@
+#icon{
+    font-size:3rem;
+}
+#iconBuy{
+    font-size:1.5rem;
+}
+.smallIcon{
+    /* font-size:1.1rem; */
+}
+.claimBanner{
+    position: relative;
+    top:15px;
+    font-weight: 500;
+}
+.popupTextSize{
+    font-size:1.2rem;
+    font-weight: 500
+}
+#editLinkButton{
+    color:inherit;
+    text-decoration: inherit;
+
+}
+
+#noEditLinkButton{
+    background: none;
+    border:none;
+}
+#editIconButton{
+    background: none;
+    border:none;
+}
+#deleteButton{
+    color:#ff6767;
+    position: absolute;
+    right:5px;
+    top:-35px;
+    font-size:2rem;
+    cursor: pointer;
+}
+#mainRow{
+    /* box-shadow: 0px 0px 7px 0px #C7C7C7; */
+}
+#claimButton{
+    
+}
+.leftAlignedText{
+    position: relative;
+    left:0px;
+}
+.itemMenuIcon{
+    /* position: relative; */
+    /* left:10px; */
+    background: none;
+    border:none;
+}
+.itemMenuIcon span{
+    font-size: 1.9rem;
+}
+.dropdown-toggle::after {
+    display:none;
+}
+#editIconText{
+    min-width:80px;
+    font-size:0.9rem;
+}
+
+.claimButtonText{
+    font-size: 0.9rem;
+}

@@ -1,0 +1,11 @@
+#itemRow{
+    max-width:650px;
+    margin-left:auto;
+    margin-right:auto;
+}
+#createListButton{
+    width:250px;
+    height:60px;
+    background-color:#ffffff00;
+    box-shadow: 0 0px 5px rgba(0,0,0,.3);
+}

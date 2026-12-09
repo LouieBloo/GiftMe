@@ -1,0 +1,45 @@
+<div class="row">
+  <div class="col-12 mt-2">
+    <h1 class="text-center primaryFontColor">
+      {{editable ? 'My Lists' : userName + '\'s Lists'}}
+    </h1>
+    @if (editable) {
+      <h5 class="text-center secondaryFontColor">Create and delete your lists</h5>
+    }
+  </div>
+</div>
+@if (editable) {
+  <div class="row">
+    <div class="col-12 mt-4 mb-4 d-flex justify-content-center">
+      <button type="button" id="createListButton"
+        class="btn btn-themeMuted d-flex justify-content-center align-items-center" (click)="createList()">
+        <i class="material-icons mr-2">
+          add_circle_outline
+        </i>
+        <h4 class="themeFontColorMuted mb-0 d-inline pb-1">Create List</h4>
+      </button>
+    </div>
+  </div>
+}
+@if (loading) {
+  <div class="row">
+    <div class="col-12 d-flex justify-content-center">
+      <app-loading-spinner></app-loading-spinner>
+    </div>
+  </div>
+} @else {
+  <div class="row mt-2 mt-sm-4 mb-4" id="listRow">
+    <div class="col-12">
+      <div class="row d-flex justify-content-center">
+        <div class="col-12">
+          <div class="card-columns">
+            @for (list of allLists; track list) {
+              <app-list-overview-item [editable]="editable" [list]="list"
+              [deleteCallback]="listDeleted"></app-list-overview-item>
+            }
+          </div>
+        </div>
+      </div>
+    </div>
+  </div>
+}

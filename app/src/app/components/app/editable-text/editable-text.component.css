@@ -1,0 +1,11 @@
+input{
+    border:0px;
+}
+
+.editableText{
+    text-decoration: underline;
+
+}
+span{
+    display: inline;
+}

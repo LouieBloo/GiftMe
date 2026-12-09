@@ -2,38 +2,16 @@
   "name": "giftme",
   "version": "0.0.0",
   "private": true,
+  "workspaces": ["shared", "server", "app"],
   "scripts": {
-    "start": "node --env-file-if-exists=.env bin/www.js",
-    "test": "vitest run",
-    "test:watch": "vitest",
-    "coverage": "vitest run --coverage",
-    "dev": "node --watch --env-file-if-exists=.env bin/www.js",
-    "lint": "eslint ."
+    "dev:server": "npm run dev -w server",
+    "dev:app": "npm start -w app",
+    "build": "npm run build -w app && npm run build -w server",
+    "test": "npm test -w server && npm test -w app",
+    "test:server": "npm test -w server",
+    "test:app": "npm test -w app",
+    "lint": "npm run lint -w server",
+    "typecheck": "npm run typecheck -w shared && npm run typecheck -w server && npx -w app tsc -p tsconfig.app.json --noEmit"
   },
-  "dependencies": {
-    "@sendgrid/mail": "^8.1.6",
-    "bullmq": "^6.7.13",
-    "cors": "^2.8.6",
-    "express": "^5.3.0",
-    "express-jwt": "^8.5.1",
-    "express-rate-limit": "^8.7.5",
-    "express-validator": "^7.3.2",
-    "helmet": "^9.0.0",
-    "ioredis": "^6.1.1",
-    "jsonwebtoken": "^9.0.3",
-    "mongoose": "^9.13.3",
-    "morgan": "^1.12.1"
-  },
-  "devDependencies": {
-    "@eslint/js": "^10.0.1",
-    "@vitest/coverage-v8": "^5.1.2",
-    "eslint": "^10.16.0",
-    "globals": "^17.15.0",
-    "supertest": "^7.3.2",
-    "vitest": "^5.1.2"
-  },
-  "type": "module",
-  "engines": {
-    "node": ">=22"
-  }
+  "engines": { "node": ">=22" }
 }
