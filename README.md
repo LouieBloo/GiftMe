@@ -10,7 +10,15 @@ npm install
 npm run dev              # or: npm start
 ```
 
-MongoDB for local work: `docker run -d -p 27017:27017 mongo:8`.
+### Local MongoDB (Docker)
+
+```bash
+docker run -d --name giftme-mongo -p 27017:27017 -v giftme-mongo-data:/data/db mongo:8
+```
+
+This matches the default `DATABASE_URL=mongodb://127.0.0.1:27017/giftme`. Data persists in the `giftme-mongo-data` volume.
+Later: `docker stop giftme-mongo` / `docker start giftme-mongo`; to wipe everything,
+`docker rm -f giftme-mongo && docker volume rm giftme-mongo-data`.
 
 `npm start` loads `.env` automatically (`node --env-file-if-exists`). The server refuses to start with a clear
 message if `DATABASE_URL` / `JWT_SECRET` (or, when enabled, `SENDGRID_KEY` / `REDIS_HOST`) are missing.
