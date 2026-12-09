@@ -1,26 +1,26 @@
 <mat-nav-list>
-    <a mat-list-item routerLink="/home" >
-        <mat-icon matListIcon>home</mat-icon>
-         Home
-    </a>
-    <a mat-list-item routerLink="/wishlists" >
-        <mat-icon matListIcon>menu</mat-icon>
-        My Lists
-    </a>
-    <a mat-list-item [routerLink]="'/engagement/wishlists'" >
-        <mat-icon matListIcon>history</mat-icon>
-        Recent Lists
-    </a>
-    <a mat-list-item [routerLink]="'/items/claimed'" >
-        <mat-icon matListIcon>shopping_basket</mat-icon>
-        Claimed Gifts
-    </a>
-    <a  mat-list-item [routerLink]="'/contact'">
-        <mat-icon matListIcon>settings_phone</mat-icon>
-        Contact Us
-    </a>
-    <a mat-list-item (click)="logout()" class="text-danger">
-        <mat-icon matListIcon>exit_to_app</mat-icon>
-        Logout
-    </a>
+  <a mat-list-item routerLink="/home">
+    <mat-icon matListItemIcon>home</mat-icon>
+    <span matListItemTitle>Home</span>
+  </a>
+  <a mat-list-item routerLink="/wishlists">
+    <mat-icon matListItemIcon>menu</mat-icon>
+    <span matListItemTitle>My Lists</span>
+  </a>
+  <a mat-list-item routerLink="/engagement/wishlists">
+    <mat-icon matListItemIcon>history</mat-icon>
+    <span matListItemTitle>Recent Lists</span>
+  </a>
+  <a mat-list-item routerLink="/items/claimed">
+    <mat-icon matListItemIcon>shopping_basket</mat-icon>
+    <span matListItemTitle>Claimed Gifts</span>
+  </a>
+  <a mat-list-item routerLink="/contact">
+    <mat-icon matListItemIcon>settings_phone</mat-icon>
+    <span matListItemTitle>Contact Us</span>
+  </a>
+  <a mat-list-item class="logout" role="button" tabindex="0" (click)="logout()" (keydown.enter)="logout()">
+    <mat-icon matListItemIcon>exit_to_app</mat-icon>
+    <span matListItemTitle>Logout</span>
+  </a>
 </mat-nav-list>

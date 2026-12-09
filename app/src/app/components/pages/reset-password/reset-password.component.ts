@@ -1,56 +1,48 @@
-import { Component, OnInit, Output, EventEmitter, ChangeDetectionStrategy } from '@angular/core';
-import { UntypedFormGroup, UntypedFormBuilder, Validators } from '@angular/forms';
+import { Component, OnInit, inject } from '@angular/core';
+import { NonNullableFormBuilder, ReactiveFormsModule, Validators } from '@angular/forms';
 import { Router, ActivatedRoute } from '@angular/router';
-import { UserService } from 'src/app/services/user/user.service';
-import { NotifierService } from 'angular-notifier';
-import { EventService } from 'src/app/services/event/event.service';
 import { Title } from '@angular/platform-browser';
+import { NotifierService } from 'angular-notifier';
+import { UserService } from 'src/app/services/user/user.service';
+import { EventService } from 'src/app/services/event/event.service';
+import { FieldErrorComponent } from '../../app/field-error/field-error.component';
 
 @Component({
-    selector: 'app-reset-password',
-    templateUrl: './reset-password.component.html',
-    styleUrls: ['./reset-password.component.css'],
-    changeDetection: ChangeDetectionStrategy.Eager,
-    standalone: false
+  selector: 'app-reset-password',
+  imports: [ReactiveFormsModule, FieldErrorComponent],
+  templateUrl: './reset-password.component.html',
+  styleUrls: ['./reset-password.component.css'],
 })
 export class ResetPasswordComponent implements OnInit {
+  private router = inject(Router);
+  private route = inject(ActivatedRoute);
+  private userService = inject(UserService);
+  private notifierService = inject(NotifierService);
+  private eventService = inject(EventService);
+  private titleService = inject(Title);
 
-  formData: UntypedFormGroup;
-  token:string;
+  formData = inject(NonNullableFormBuilder).group({
+    password: ['', [Validators.required]],
+  });
+  token: string;
   error: any;
-  get password() { return this.formData.get('password'); }
-  
-  @Output() finishCallback: EventEmitter<any> = new EventEmitter();
 
-  constructor(private formBuilder: UntypedFormBuilder, private router: Router,private route: ActivatedRoute,private userService:UserService,private notifierService: NotifierService,private eventService:EventService,private titleService:Title) {
-    this.formData = this.formBuilder.group({
-      password: ['', [Validators.required]]
-    });
-  }
+  get password() { return this.formData.controls.password; }
 
   ngOnInit() {
-    this.titleService.setTitle("Reset Password");
+    this.titleService.setTitle('Reset Password');
+    this.token = this.route.snapshot.paramMap.get('token');
+  }
 
-    this.route.params.subscribe(params => {
-      if(params['token']){
-        this.token = params['token'];
-      }
+  onSubmit(form: { password: string }) {
+    this.error = null;
+    this.userService.changePassword(this.token, form.password).subscribe({
+      next: () => {
+        this.notifierService.notify('success', 'Password Reset Successfully!');
+        this.router.navigateByUrl('/');
+        this.eventService.loginModalEvent.next({ callback: null, showRegister: false });
+      },
+      error: err => this.error = err.error?.error,
     });
   }
-
-
-  onSubmit(form) {
-    this.userService.changePassword(this.token,form.password).subscribe(result => {
-      this.notifierService.notify("success","Password Reset Successfully!");
-      this.router.navigateByUrl('/');
-      this.eventService.loginModalEvent.next({callback:null,showRegister:false});
-    },err=>{
-      if(err.error){
-        console.log(err);
-        this.error = err.error.error;
-      }
-    })
-  }
-
-
 }

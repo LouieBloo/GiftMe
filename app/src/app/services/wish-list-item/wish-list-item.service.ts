@@ -1,5 +1,5 @@
-import { Injectable } from '@angular/core';
-import { WishList, WishListItem } from 'src/app/models/wish-list';
+import { Injectable, inject } from '@angular/core';
+import { WishListItem } from 'src/app/models/wish-list';
 import { Observable } from 'rxjs';
 import { AuthService } from '../auth-service/auth.service';
 
@@ -8,7 +8,7 @@ import { AuthService } from '../auth-service/auth.service';
 })
 export class WishListItemService {
 
-  constructor(private auth :AuthService) { }
+  private auth = inject(AuthService);
 
   public create(item:WishListItem):Observable<any>{
     return this.auth.request('post','/wishlist/item',item);
@@ -19,15 +19,13 @@ export class WishListItemService {
   }
   
   public get(owner?:string):Observable<any>{
-    if(owner){
-      return this.auth.request('get','/wishlist/item',{owner:owner});
-    }else{
-      return this.auth.request('get','/wishlist/item');
-    }
+    return owner
+      ? this.auth.request('get','/wishlist/item',{owner:owner})
+      : this.auth.request('get','/wishlist/item');
   }
 
   public getSingle(id:string):Observable<any>{
-      return this.auth.request('get','/wishlist/item' + id);
+      return this.auth.request('get','/wishlist/item/' + id);
   }
 
   public delete(id:string):Observable<any>{

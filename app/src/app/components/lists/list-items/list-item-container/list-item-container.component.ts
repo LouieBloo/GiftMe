@@ -1,29 +1,25 @@
-import { Component, OnInit, Input, ChangeDetectionStrategy } from '@angular/core';
+import { Component, Input } from '@angular/core';
 import { WishList, WishListItem } from 'src/app/models/wish-list';
-import { WishListItemService } from 'src/app/services/wish-list-item/wish-list-item.service';
+import { ListItemSingleComponent } from '../list-item-single/list-item-single.component';
 
 @Component({
-    selector: 'app-list-item-container',
-    templateUrl: './list-item-container.component.html',
-    styleUrls: ['./list-item-container.component.css'],
-    changeDetection: ChangeDetectionStrategy.Eager,
-    standalone: false
+  selector: 'app-list-item-container',
+  imports: [ListItemSingleComponent],
+  templateUrl: './list-item-container.component.html',
+  styleUrls: ['./list-item-container.component.css'],
 })
-export class ListItemContainerComponent implements OnInit {
+export class ListItemContainerComponent {
+  @Input() list: WishList = null;
+  @Input() editable: boolean;
 
-  @Input('list') list : WishList = null;
-  @Input('editable') editable:boolean;
-  constructor() { }
-
-  ngOnInit() {
+  createItem() {
+    this.list.items.unshift({ listId: this.list._id });
   }
 
-  createItem(){
-    this.list.items.unshift({listId:this.list._id});
+  itemDeleted(item: WishListItem) {
+    const index = this.list.items.indexOf(item);
+    if (index >= 0) {
+      this.list.items.splice(index, 1);
+    }
   }
-
-  itemDeleted = (item:WishListItem,index:any)=>{
-    this.list.items.splice(index,1);
-  }
-
 }

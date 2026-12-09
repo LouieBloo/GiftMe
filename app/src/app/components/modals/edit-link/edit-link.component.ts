@@ -1,32 +1,36 @@
-import { Component, OnInit, ViewChild, ElementRef, Input, ChangeDetectionStrategy } from '@angular/core';
-import { NgbModal } from '@ng-bootstrap/ng-bootstrap';
+import { Component, Input, output } from '@angular/core';
+import { FormsModule } from '@angular/forms';
 import { WishListItem } from 'src/app/models/wish-list';
+import { CloseComponent } from '../../buttons/close/close.component';
+import { TemplateModal } from '../template-modal';
 
 @Component({
-    selector: 'app-edit-link',
-    templateUrl: './edit-link.component.html',
-    styleUrls: ['./edit-link.component.css'],
-    changeDetection: ChangeDetectionStrategy.Eager,
-    standalone: false
+  selector: 'app-edit-link',
+  imports: [FormsModule, CloseComponent],
+  templateUrl: './edit-link.component.html',
+  styleUrls: ['./edit-link.component.css'],
 })
-export class EditLinkComponent implements OnInit {
+export class EditLinkComponent extends TemplateModal {
+  @Input() item: WishListItem;
+  readonly saved = output<void>();
 
-  @ViewChild('content') input: ElementRef;
-  @Input('item') item:WishListItem;
-  @Input('finishCallback') finishCallback:any;
+  /** Edited in a copy so dismissing the modal doesn't leave an unsaved change on the item. */
+  link = '';
 
-  constructor(private modalService: NgbModal) { }
-
-  ngOnInit() {
+  override open() {
+    this.link = this.item.link ?? '';
+    super.open();
   }
 
-  open(){
-    this.modalService.open(this.input, { centered: true });
+  save() {
+    this.item.link = this.normalizeUrl(this.link);
+    this.saved.emit();
+    this.close();
   }
 
-  finishEditing(){
-    this.finishCallback();
-    this.modalService.dismissAll();
+  /** Links without a scheme would otherwise be treated as relative paths by the browser. */
+  private normalizeUrl(url: string): string {
+    const trimmed = url.trim();
+    return trimmed && !/^[a-z][a-z\d+.-]*:\/\//i.test(trimmed) ? `https://${trimmed}` : trimmed;
   }
-
 }

@@ -1,23 +1,19 @@
-<button id="main" class="col-12" (click)="clicked()">
-  <div class="row">
-    <div class="col-12 col-6-md">
-      <div class="row">
-        <div class="col-12 mt-4">
-          @if (pictureUrl) {
-            <img id="mainImg" [src]="pictureUrl" alt="Button Picture">
-          }
-          @if (icon) {
-            <i class="material-icons primaryFontColor">
-              {{icon}}
-            </i>
-          }
-        </div>
-      </div>
-      <div class="row mb-2">
-        <div class="col-12">
-          <h4 id="text" class="primaryFontColor">{{text}}</h4>
-        </div>
-      </div>
-    </div>
-  </div>
-</button>
+<ng-template #content>
+  @if (pictureUrl()) {
+    <img class="tile-img" [src]="pictureUrl()" alt="">
+  }
+  @if (icon()) {
+    <i class="material-icons primaryFontColor" aria-hidden="true">{{ icon() }}</i>
+  }
+  <h4 class="tile-text primaryFontColor">{{ text() }}</h4>
+</ng-template>
+
+@if (route()) {
+  <a class="tile" [routerLink]="route()">
+    <ng-container *ngTemplateOutlet="content" />
+  </a>
+} @else {
+  <button type="button" class="tile" (click)="callback.emit()">
+    <ng-container *ngTemplateOutlet="content" />
+  </button>
+}

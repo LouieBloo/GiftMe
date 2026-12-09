@@ -1,23 +1,23 @@
-import { Component, OnInit, ChangeDetectionStrategy } from '@angular/core';
-import { EventService } from 'src/app/services/event/event.service';
+import { Component, OnInit, inject } from '@angular/core';
 import { Title } from '@angular/platform-browser';
+import { RouterLink } from '@angular/router';
 
 @Component({
-    selector: 'app-landing-page',
-    templateUrl: './landing-page.component.html',
-    styleUrls: ['./landing-page.component.css'],
-    changeDetection: ChangeDetectionStrategy.Eager,
-    standalone: false
+  selector: 'app-landing-page',
+  imports: [RouterLink],
+  templateUrl: './landing-page.component.html',
+  styleUrls: ['./landing-page.component.css'],
 })
 export class LandingPageComponent implements OnInit {
+  private titleService = inject(Title);
 
-  constructor(private eventService:EventService,private titleService: Title) { }
+  readonly features = [
+    { icon: 'alarm', text: 'Create lists with haste' },
+    { icon: 'smart_button', text: 'Dummy proof interface' },
+    { icon: 'face', text: 'Share lists among friends' },
+  ];
 
-  ngOnInit(): void {
-    this.titleService.setTitle("Gimmie Gifts");
-  }
-
-  register(){
-    this.eventService.loginModalEvent.next({showRegister:true,callback:null});
+  ngOnInit() {
+    this.titleService.setTitle('Gimmie Gifts');
   }
 }

@@ -1,17 +1,9 @@
-<div class="row">
-    <div class="col-12 mt-2">
-        <h1 class="text-center primaryFontColor">
-            Contact Us
-        </h1>
-    </div>
+<div class="mt-2">
+  <h1 class="text-center primaryFontColor">Contact Us</h1>
 </div>
-<div class="row my-5">
-  <div class="col-12 mt-2">
-      <h5 class="text-center themeFontColorMuted" >
-        <div style="display: inline; cursor: pointer;" (click)="copyMessage('giftgimmie@gmail.com')" #titleTooltip="ngbTooltip"
-        ngbTooltip="Copied address to clipboard" placement="bottom" triggers="manual">
-        <i class="material-icons mr" >email</i>  giftgimmie&#64;gmail.com
-      </div>
-      </h5>
-  </div>
+<div class="my-5 text-center">
+  <button type="button" class="email-button themeFontColorMuted" (click)="copyEmail()" #copiedTooltip="ngbTooltip"
+    ngbTooltip="Copied address to clipboard" placement="bottom" triggers="manual">
+    <i class="material-icons mr-2" aria-hidden="true">email</i>{{ email }}
+  </button>
 </div>

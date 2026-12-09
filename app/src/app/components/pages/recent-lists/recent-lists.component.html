@@ -1,35 +1,22 @@
-<div class="row">
-  <div class="col-12 mt-2">
-    <h1 class="text-center primaryFontColor">
-      Recent Lists
-    </h1>
-    <h5 class="text-center secondaryFontColor">You have <span class="themeFontColorMuted">visited</span> these
-  lists recently</h5>
+<div class="mt-2">
+  <h1 class="text-center primaryFontColor">Recent Lists</h1>
+  <h5 class="text-center secondaryFontColor">
+    You have <span class="themeFontColorMuted">visited</span> these lists recently
+  </h5>
 </div>
-</div>
+
 @if (loading) {
-  <div class="row">
-    <div class="col-12 d-flex justify-content-center">
-      <app-loading-spinner></app-loading-spinner>
-    </div>
+  <div class="d-flex justify-content-center">
+    <app-loading-spinner />
   </div>
 } @else {
-  <div class="row listRow mt-3">
-    <div class="col-12">
-      <div class="row d-flex justify-content-center">
-        @for (list of recentLists; track list) {
-          <div class="col-12 col-sm-4 mb-sm-4">
-            <app-list-overview-item [editable]="false" [list]="list"></app-list-overview-item>
-          </div>
-        }
+  <div class="list-row row mt-3">
+    @for (list of recentLists; track list._id) {
+      <div class="col-12 col-sm-4 mb-sm-4">
+        <app-list-overview-item [editable]="false" [list]="list" />
       </div>
-    </div>
+    } @empty {
+      <h5 class="col-12 text-center primaryFontColor mt-4">- none yet -</h5>
+    }
   </div>
-  @if (!recentLists || recentLists.length < 1) {
-    <div class="row mt-4">
-      <div class="col-12 mt-4">
-        <h5 class="text-center primaryFontColor">- none yet -</h5>
-      </div>
-    </div>
-  }
 }

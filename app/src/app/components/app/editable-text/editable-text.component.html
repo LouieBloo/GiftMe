@@ -1,19 +1,16 @@
 @if (editing) {
-  <textarea appAutofocus rows="1" #input type="text" class="" [readonly]="!editable" [ngClass]="{'editableText':editable}" [ngStyle]="{'font-size': fontSize,'color':fontColor,'width':width,'text-align':textAlign ? textAlign : 'center'}" [(ngModel)]="text" (focusout)="finishEditing()" (keydown.enter)="finishEditing()" ></textarea>
-}
-@if (!editing) {
-  <h6 [ngStyle]="{'font-size': fontSize,'color':fontColor,'text-align':textAlign ? textAlign : 'center'}" [ngClass]="{'editableText':editable}" class="mb-0" (click)="clicked()">
+  <textarea #input appAutofocus rows="1" class="editableText" [(ngModel)]="text"
+    [ngStyle]="{ 'font-size': fontSize, 'color': fontColor, 'width': width, 'text-align': textAlign }"
+    (blur)="finishEditing()" (keydown.enter)="$event.preventDefault(); finishEditing()"></textarea>
+} @else {
+  <h6 class="mb-0" [class.editableText]="editable" [class.clickable]="editable"
+    [ngStyle]="{ 'font-size': fontSize, 'color': fontColor, 'text-align': textAlign }"
+    [attr.tabindex]="editable ? 0 : null" [attr.role]="editable ? 'button' : null"
+    (click)="startEditing()" (keydown.enter)="startEditing()">
     @if (text) {
-      @if (hyphen) {
-        <span>- </span>
-        }{{text}}
-      } @else {
-        @if (editable) {
-          <div>{{defaultText}}</div>
-        }
-        @if (!editable) {
-          <div></div>
-        }
-      }
-    </h6>
-  }
+      @if (hyphen) { <span>- </span> }{{ text }}
+    } @else if (editable) {
+      <div>{{ defaultText }}</div>
+    }
+  </h6>
+}

@@ -1,31 +1,17 @@
-import { Component, OnInit, ViewChild, ElementRef, Input, ChangeDetectionStrategy } from '@angular/core';
-import { NgbModal } from '@ng-bootstrap/ng-bootstrap';
+import { Component, output } from '@angular/core';
+import { CloseComponent } from '../../buttons/close/close.component';
+import { TemplateModal } from '../template-modal';
 
 @Component({
-    selector: 'app-delete-modal',
-    templateUrl: './delete-modal.component.html',
-    styleUrls: ['./delete-modal.component.css'],
-    changeDetection: ChangeDetectionStrategy.Eager,
-    standalone: false
+  selector: 'app-delete-modal',
+  imports: [CloseComponent],
+  templateUrl: './delete-modal.component.html',
 })
-export class DeleteModalComponent implements OnInit {
+export class DeleteModalComponent extends TemplateModal {
+  readonly confirmed = output<void>();
 
-  @ViewChild('content') input: ElementRef;
-  @Input('callback') callback: any;
-
-  constructor(private modalService: NgbModal) { }
-
-  ngOnInit() {
-  }
-
-  open() {
-    this.modalService.open(this.input, { centered: true });
-  }
-
-  delete = () => {
-    if(this.callback){
-      this.callback();
-    }
-    this.modalService.dismissAll();
+  confirm() {
+    this.confirmed.emit();
+    this.close();
   }
 }

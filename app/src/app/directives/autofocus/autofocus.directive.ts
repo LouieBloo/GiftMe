@@ -1,16 +1,12 @@
-import { Directive, AfterViewInit, ElementRef } from '@angular/core';
- 
+import { Directive, ElementRef, AfterViewInit, inject } from '@angular/core';
+
 @Directive({
-    selector: '[appAutofocus]',
-    standalone: false
+  selector: '[appAutofocus]',
 })
 export class AutofocusDirective implements AfterViewInit {
- 
-  constructor(private el: ElementRef) {
-  }
- 
+  private el = inject<ElementRef<HTMLElement>>(ElementRef);
+
   ngAfterViewInit() {
     this.el.nativeElement.focus();
   }
- 
 }

@@ -1,27 +1,22 @@
-import { Component, OnInit, ViewChild, ElementRef, ChangeDetectionStrategy } from '@angular/core';
-import { NgbModal } from '@ng-bootstrap/ng-bootstrap';
+import { Component } from '@angular/core';
+import { NgbNavModule } from '@ng-bootstrap/ng-bootstrap';
+import { CloseComponent } from '../../buttons/close/close.component';
+import { LoginComponent } from '../../users/login/login.component';
+import { RegisterComponent } from '../../users/register/register.component';
+import { TemplateModal } from '../template-modal';
+
+export type AuthTab = 'registerTab' | 'loginTab';
 
 @Component({
-    selector: 'app-login-signup-modal',
-    templateUrl: './login-signup-modal.component.html',
-    styleUrls: ['./login-signup-modal.component.css'],
-    changeDetection: ChangeDetectionStrategy.Eager,
-    standalone: false
+  selector: 'app-login-signup-modal',
+  imports: [NgbNavModule, CloseComponent, LoginComponent, RegisterComponent],
+  templateUrl: './login-signup-modal.component.html',
 })
-export class LoginSignupModalComponent implements OnInit {
+export class LoginSignupModalComponent extends TemplateModal {
+  activeTabId: AuthTab = 'registerTab';
 
-  @ViewChild('content') input: ElementRef;
-
-  activeTabId:string = "registerTab";
-
-  constructor(private modalService: NgbModal) { }
-
-  ngOnInit() {
-  }
-
-  open(activeTabId:string){
+  override open(activeTabId: AuthTab = this.activeTabId) {
     this.activeTabId = activeTabId;
-    this.modalService.open(this.input, { centered: true });
+    super.open();
   }
-
 }

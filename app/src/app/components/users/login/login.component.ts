@@ -1,76 +1,71 @@
-import { Component, OnInit, Output, EventEmitter, ViewChild, ElementRef, ChangeDetectionStrategy } from '@angular/core';
-import { UntypedFormGroup, UntypedFormBuilder, Validators } from '@angular/forms';
-import { AuthService } from 'src/app/services/auth-service/auth.service';
+import { Component, inject, output } from '@angular/core';
+import { NonNullableFormBuilder, ReactiveFormsModule, Validators } from '@angular/forms';
 import { Router } from '@angular/router';
-import { UserService } from 'src/app/services/user/user.service';
 import { NotifierService } from 'angular-notifier';
+import { AuthService } from 'src/app/services/auth-service/auth.service';
+import { UserService } from 'src/app/services/user/user.service';
+import { FieldErrorComponent } from '../../app/field-error/field-error.component';
 
 @Component({
-    selector: 'app-login',
-    templateUrl: './login.component.html',
-    styleUrls: ['./login.component.css'],
-    changeDetection: ChangeDetectionStrategy.Eager,
-    standalone: false
+  selector: 'app-login',
+  imports: [ReactiveFormsModule, FieldErrorComponent],
+  templateUrl: './login.component.html',
+  styleUrls: ['./login.component.css'],
 })
-export class LoginComponent implements OnInit {
+export class LoginComponent {
+  private auth = inject(AuthService);
+  private router = inject(Router);
+  private userService = inject(UserService);
+  private notifierService = inject(NotifierService);
 
+  readonly finished = output<void>();
 
-  formData: UntypedFormGroup;
+  formData = inject(NonNullableFormBuilder).group({
+    email: ['', [Validators.required, Validators.email]],
+    password: ['', [Validators.required]],
+  });
   error: any;
-  showingPassword: boolean = true;
-  submitButtonText: string = "Login";
-  successMessage: string = "";
+  /** The same form doubles as "forgot password", where only the email is needed. */
+  showingPassword = true;
+  successMessage = '';
 
-  get email() { return this.formData.get('email'); }
-  get password() { return this.formData.get('password'); }
-  @Output() finishCallback: EventEmitter<any> = new EventEmitter();
-  @ViewChild("emailInput") emailInput: ElementRef;
+  get email() { return this.formData.controls.email; }
+  get password() { return this.formData.controls.password; }
+  get submitButtonText() { return this.showingPassword ? 'Login' : 'Reset Password'; }
+  get canSubmit() { return this.email.valid && (!this.showingPassword || this.password.valid); }
 
-  constructor(private formBuilder: UntypedFormBuilder, private auth: AuthService, private router: Router, private userService: UserService, private notifierService: NotifierService) {
-    this.formData = this.formBuilder.group({
-      email: ['', Validators.required],
-      password: ['', [Validators.required]]
-    });
-  }
-
-  ngOnInit() {
-  }
-
-  onSubmit(form) {
+  onSubmit(form: { email: string; password?: string }) {
+    this.error = null;
     if (this.showingPassword) {
-      this.auth.login(form).subscribe(result => {
-        if (result.token) {
-          this.finishCallback.emit();
-          this.notifierService.notify("success", "Welcome back!");
-
-          if(this.router.url == '/'){
-            this.router.navigateByUrl("/home");
-          }
-        }
-      }, err => {
-        if (err.error) {
-          console.log(err);
-          this.error = err.error.error;
-        }
-      })
+      this.login(form as { email: string; password: string });
     } else {
-      this.userService.resetPassword(form.email).subscribe(result=>{
-        this.successMessage = "Password Reset Succesfully! Check your email for a link. You can close this window."
-      },error=>{
-        this.error = {
-          email:{
-            msg :"Error Resetting Password"
-          }
-        }
-      })
+      this.resetPassword(form.email);
     }
-
   }
 
   resetPasswordClicked() {
-    if (this.showingPassword) {
-      this.showingPassword = false;
-      this.submitButtonText = "Reset Password"
-    }
+    this.showingPassword = false;
+    this.error = null;
+  }
+
+  private login(form: { email: string; password: string }) {
+    this.auth.login(form).subscribe({
+      next: result => {
+        if (!result.token) { return; }
+        this.finished.emit();
+        this.notifierService.notify('success', 'Welcome back!');
+        if (this.router.url == '/') {
+          this.router.navigateByUrl('/home');
+        }
+      },
+      error: err => this.error = err.error?.error,
+    });
+  }
+
+  private resetPassword(email: string) {
+    this.userService.resetPassword(email).subscribe({
+      next: () => this.successMessage = 'Check your email for a link to reset your password. You can close this window.',
+      error: () => this.error = { email: { msg: 'Error resetting password' } },
+    });
   }
 }

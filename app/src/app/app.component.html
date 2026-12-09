@@ -1,17 +1,13 @@
-<notifier-container></notifier-container>
-<div [@routeAnimations]="prepareRoute(outlet)">
+<notifier-container />
 
-    <mat-sidenav-container class="" fullscreen>
-        <mat-sidenav-content class="container-fluid">
-            <div class="row">
-                <div class="col-12" id="menuButtonCol">
-                    <app-profile-display [sidenav]="sidenav"></app-profile-display>
-                </div>
-            </div>
-            <router-outlet #outlet="outlet"></router-outlet>
-        </mat-sidenav-content>
-        <mat-sidenav #sidenav fixedInViewport="true" position="end" [mode]="'over'" (click)="sidenav.toggle()" [autoFocus]="'false'">
-            <app-menu></app-menu>
-        </mat-sidenav>
-    </mat-sidenav-container>
-</div>
+<mat-sidenav-container fullscreen>
+  <mat-sidenav-content class="container-fluid">
+    <div id="menuButtonCol">
+      <app-profile-display [sidenav]="sidenav" />
+    </div>
+    <router-outlet />
+  </mat-sidenav-content>
+  <mat-sidenav #sidenav fixedInViewport position="end" mode="over" autoFocus="false" (click)="sidenav.close()">
+    <app-menu />
+  </mat-sidenav>
+</mat-sidenav-container>

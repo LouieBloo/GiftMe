@@ -1,4 +1,4 @@
-import { Injectable } from '@angular/core';
+import { Injectable, inject } from '@angular/core';
 import { AuthService } from '../auth.service';
 import { Router } from '@angular/router';
 
@@ -6,11 +6,11 @@ import { Router } from '@angular/router';
   providedIn: 'root'
 })
 export class GuardService {
+  private auth = inject(AuthService);
+  private router = inject(Router);
 
-  constructor(private auth: AuthService,private router: Router) { }
-
-  canActivate(){
-    if(!this.auth.isLoggedIn()){
+  canActivate() {
+    if (!this.auth.isLoggedIn()) {
       this.router.navigateByUrl('/');
       return false;
     }

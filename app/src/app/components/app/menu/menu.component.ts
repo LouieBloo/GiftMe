@@ -1,22 +1,20 @@
-import { Component, OnInit, ChangeDetectionStrategy } from '@angular/core';
+import { Component, inject } from '@angular/core';
+import { Router, RouterLink } from '@angular/router';
+import { MatIconModule } from '@angular/material/icon';
+import { MatListModule } from '@angular/material/list';
 import { AuthService } from 'src/app/services/auth-service/auth.service';
-import { Router } from '@angular/router';
 
 @Component({
-    selector: 'app-menu',
-    templateUrl: './menu.component.html',
-    styleUrls: ['./menu.component.css'],
-    changeDetection: ChangeDetectionStrategy.Eager,
-    standalone: false
+  selector: 'app-menu',
+  imports: [RouterLink, MatListModule, MatIconModule],
+  templateUrl: './menu.component.html',
+  styleUrls: ['./menu.component.css'],
 })
-export class MenuComponent implements OnInit {
+export class MenuComponent {
+  private auth = inject(AuthService);
+  private router = inject(Router);
 
-  constructor(private auth:AuthService,private router:Router) { }
-
-  ngOnInit(): void {
-  }
-
-  logout(){
+  logout() {
     this.auth.logout();
     this.router.navigateByUrl('/');
   }

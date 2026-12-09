@@ -1,54 +1,42 @@
-import { Component, OnInit, Input, Output, EventEmitter, ViewChild, ChangeDetectionStrategy } from '@angular/core';
-import { UntypedFormGroup, UntypedFormBuilder, Validators } from '@angular/forms';
-import { Router } from '@angular/router';
+import { Component, inject, output } from '@angular/core';
+import { NonNullableFormBuilder, ReactiveFormsModule, Validators } from '@angular/forms';
 import { AuthService } from 'src/app/services/auth-service/auth.service';
 import { EventService } from 'src/app/services/event/event.service';
-import { WelcomeModalComponent } from '../../modals/welcome-modal/welcome-modal.component';
+import { FieldErrorComponent } from '../../app/field-error/field-error.component';
 
 @Component({
-    selector: 'app-register',
-    templateUrl: './register.component.html',
-    styleUrls: ['./register.component.css'],
-    changeDetection: ChangeDetectionStrategy.Eager,
-    standalone: false
+  selector: 'app-register',
+  imports: [ReactiveFormsModule, FieldErrorComponent],
+  templateUrl: './register.component.html',
+  styleUrls: ['./register.component.css'],
 })
-export class RegisterComponent implements OnInit {
+export class RegisterComponent {
+  private auth = inject(AuthService);
+  private eventService = inject(EventService);
 
-  @ViewChild('welcome-modal-component',{static:true}) welcomeModalComponent:WelcomeModalComponent;
+  readonly finished = output<void>();
 
-  formData: UntypedFormGroup;
+  formData = inject(NonNullableFormBuilder).group({
+    email: ['', [Validators.required, Validators.email]],
+    password: ['', [Validators.required]],
+    name: ['', [Validators.required]],
+  });
   error: any;
-  get email() { return this.formData.get('email'); }
-  get password() { return this.formData.get('password'); }
-  get name() { return this.formData.get('name'); }
-  
-  @Output() finishCallback: EventEmitter<any> = new EventEmitter();
 
-  constructor(private formBuilder: UntypedFormBuilder, private auth: AuthService, private eventService: EventService, private router: Router) {
-    this.formData = this.formBuilder.group({
-      email: ['', Validators.required],
-      password: ['', [Validators.required]],
-      name: ['', [Validators.required]],
+  get email() { return this.formData.controls.email; }
+  get password() { return this.formData.controls.password; }
+  get name() { return this.formData.controls.name; }
+
+  onSubmit(form: { email: string; password: string; name: string }) {
+    this.error = null;
+    this.auth.register(form).subscribe({
+      next: result => {
+        if (result.token) {
+          this.finished.emit();
+          this.eventService.welcomeModalEvent.next();
+        }
+      },
+      error: err => this.error = err.error?.error,
     });
   }
-
-  ngOnInit() {
-  }
-
-
-  onSubmit(form) {
-    this.auth.register(form).subscribe(result => {
-      if (result.token) {
-        this.finishCallback.emit();
-        this.eventService.welcomeModalEvent.next();
-      }
-    },err=>{
-      if(err.error){
-        console.log(err);
-        this.error = err.error.error;
-      }
-    })
-  }
-
-
 }

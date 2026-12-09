@@ -1,10 +1,28 @@
-.modal-header{
-    border:0;
-}
-.icons{
-    font-size:4rem;
-    cursor: pointer;
-    border: 1px solid #ababab;
-    border-radius:15px;
+.icon-option {
+  padding: 0.5rem;
+  line-height: 1;
+  background: #fff;
+  border: 1px solid #ababab;
+  border-radius: 15px;
+  cursor: pointer;
+  transition: color 0.2s, border-color 0.2s, background-color 0.2s;
 }
 
+.icon-option i {
+  display: block;
+  font-size: 4rem;
+}
+
+.icon-option:hover,
+.icon-option:focus-visible {
+  color: #399cca;
+  border-color: #399cca;
+  background-color: #f1f9fd;
+  outline: none;
+}
+
+.icon-option.selected {
+  color: #fff;
+  border-color: #399cca;
+  background-color: #399cca;
+}

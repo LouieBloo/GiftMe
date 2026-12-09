@@ -1,73 +1,64 @@
-import { Component, OnInit, ViewChild, Input, ChangeDetectionStrategy } from '@angular/core';
-import { UserDetails } from 'src/app/models/auth';
-import { AuthService } from 'src/app/services/auth-service/auth.service';
-import { LoginSignupModalComponent } from '../../modals/login-signup-modal/login-signup-modal.component';
-import { EventService } from 'src/app/services/event/event.service';
-import { NgbModal } from '@ng-bootstrap/ng-bootstrap';
-import { WelcomeModalComponent } from '../../modals/welcome-modal/welcome-modal.component';
+import { Component, DestroyRef, Input, OnInit, ViewChild, inject } from '@angular/core';
+import { takeUntilDestroyed } from '@angular/core/rxjs-interop';
 import { Router } from '@angular/router';
+import { NgbModal } from '@ng-bootstrap/ng-bootstrap';
+import { MatSidenav } from '@angular/material/sidenav';
+import { AuthService } from 'src/app/services/auth-service/auth.service';
+import { EventService } from 'src/app/services/event/event.service';
+import { LoginSignupModalComponent } from '../../modals/login-signup-modal/login-signup-modal.component';
+import { WelcomeModalComponent } from '../../modals/welcome-modal/welcome-modal.component';
+
+const VIEWED_APP_STORAGE_KEY = 'hasViewedApp';
 
 @Component({
-    selector: 'app-profile-display',
-    templateUrl: './profile-display.component.html',
-    styleUrls: ['./profile-display.component.css'],
-    changeDetection: ChangeDetectionStrategy.Eager,
-    standalone: false
+  selector: 'app-profile-display',
+  imports: [LoginSignupModalComponent, WelcomeModalComponent],
+  templateUrl: './profile-display.component.html',
+  styleUrls: ['./profile-display.component.css'],
 })
 export class ProfileDisplayComponent implements OnInit {
+  auth = inject(AuthService);
+  router = inject(Router);
+  private eventService = inject(EventService);
+  private modalService = inject(NgbModal);
+  private destroyRef = inject(DestroyRef);
 
-  activeUser:UserDetails;
+  /** First time visitors are nudged to register rather than log in. */
+  firstTimeLoad = !localStorage.getItem(VIEWED_APP_STORAGE_KEY);
+  /** Runs once after the next login/register, e.g. to finish claiming an item. */
+  private afterLogin: (() => void) | null = null;
 
-  firstTimeLoad:boolean = true;
-  firstTimeLoadStorageName:string = "hasViewedApp"
+  @ViewChild('appLoginComponent', { static: true }) appLoginComponent: LoginSignupModalComponent;
+  @ViewChild('welcomeModalComponent', { static: true }) welcomeModalComponent: WelcomeModalComponent;
 
-  userLoggedInOrRegisteredCallback:any;
-
-  @ViewChild('appLoginComponent',{static:true}) appLoginComponent:LoginSignupModalComponent;
-  @ViewChild('welcomeModalComponent',{static:true}) welcomeModalComponent:WelcomeModalComponent;
-
-  @Input('sidenav') sidenav:any;
-
-  constructor(public auth:AuthService,public eventService:EventService,private modalService: NgbModal,public router: Router) { }
+  @Input() sidenav: MatSidenav;
 
   ngOnInit() {
-    //so we always know the state of the user
-    this.auth.userDetailsSubject.subscribe(user=>{
-      this.activeUser = user;
+    localStorage.setItem(VIEWED_APP_STORAGE_KEY, 'true');
 
-      //So we can do actions after we log in or register automatically, such as claiming an item
-      //this should probably be in a service or something 
-      if(this.userLoggedInOrRegisteredCallback){
-        this.userLoggedInOrRegisteredCallback();
-        this.userLoggedInOrRegisteredCallback = null;
-      }      
-    })
+    this.auth.userDetailsSubject.pipe(takeUntilDestroyed(this.destroyRef)).subscribe(() => {
+      const callback = this.afterLogin;
+      this.afterLogin = null;
+      callback?.();
+    });
 
-    //first time using app should show register instead of login
-    if(localStorage.getItem(this.firstTimeLoadStorageName)){
-      this.firstTimeLoad = false;
-    }else{
-      localStorage.setItem(this.firstTimeLoadStorageName,'true');
-    }
+    // Lets any component open the login or register modal.
+    this.eventService.loginModalEvent.pipe(takeUntilDestroyed(this.destroyRef)).subscribe(event => {
+      this.modalService.dismissAll();
+      this.afterLogin = event.callback;
+      this.openMenuOrAuth(event.showRegister);
+    });
 
-    //so other components can open the login or register modal
-    this.eventService.loginModalEvent.subscribe(event=>{
-      this.userLoggedInOrRegisteredCallback = event.callback;
-      this.click(event.showRegister);
-    })
-
-    this.eventService.welcomeModalEvent.subscribe(event=>{
+    this.eventService.welcomeModalEvent.pipe(takeUntilDestroyed(this.destroyRef)).subscribe(() => {
       this.welcomeModalComponent.open();
-    })
+    });
   }
 
-  click(showRegister:boolean){
-    this.modalService.dismissAll();
-    if(this.auth.isLoggedIn()){
-      this.sidenav.toggle()
-    }else{
+  openMenuOrAuth(showRegister: boolean) {
+    if (this.auth.isLoggedIn()) {
+      this.sidenav.toggle();
+    } else {
       this.appLoginComponent.open(showRegister ? 'registerTab' : 'loginTab');
     }
   }
-
 }

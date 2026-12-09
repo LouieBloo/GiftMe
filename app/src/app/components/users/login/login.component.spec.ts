@@ -41,7 +41,7 @@ describe('LoginComponent', () => {
   it('on successful login emits finish, notifies and goes home from the landing page', () => {
     auth.login.mockReturnValue(of({ token: 't' }));
     const finished = vi.fn();
-    component.finishCallback.subscribe(finished);
+    component.finished.subscribe(finished);
 
     component.onSubmit({ email: 'a@b.com', password: 'pw' });
 
@@ -63,7 +63,7 @@ describe('LoginComponent', () => {
   it('does nothing when the response carries no token', () => {
     auth.login.mockReturnValue(of({}));
     const finished = vi.fn();
-    component.finishCallback.subscribe(finished);
+    component.finished.subscribe(finished);
 
     component.onSubmit({ email: 'a@b.com', password: 'pw' });
 
@@ -91,7 +91,7 @@ describe('LoginComponent', () => {
 
     expect(userService.resetPassword).toHaveBeenCalledWith('a@b.com');
     expect(auth.login).not.toHaveBeenCalled();
-    expect(component.successMessage).toContain('Password Reset');
+    expect(component.successMessage).toContain('reset your password');
   });
 
   it('reports a reset failure', () => {
@@ -100,6 +100,6 @@ describe('LoginComponent', () => {
 
     component.onSubmit({ email: 'a@b.com' });
 
-    expect(component.error).toEqual({ email: { msg: 'Error Resetting Password' } });
+    expect(component.error).toEqual({ email: { msg: 'Error resetting password' } });
   });
 });

@@ -1,39 +1,89 @@
-li{
-    list-style-type: circle;
+.card {
+  border-radius: 0;
 }
 
-#main{
-    max-height:275px;
+.card-top-row {
+  background-color: #fff;
+  min-height: 25px;
 }
-#listSize{
-    max-height: 118px;
-    overflow:hidden;
+
+.delete-button {
+  padding: 0;
+  line-height: 1;
+  color: #df2d2d;
+  background: none;
+  border: 0;
+  cursor: pointer;
+  transition: color 0.2s, transform 0.2s;
 }
-.card {
-    border-radius: 0px;
+
+.delete-button:hover {
+  color: #a81f1f;
+  transform: scale(1.1);
 }
-.close {
-    padding: 0px;
-    margin: 0px;
-    color:red;
+
+.card-headband {
+  background-color: #399cca;
+  padding: 0.25rem;
+  color: #fff;
+  font-size: 1.3rem;
 }
-.cardTopRow {
-    background-color: white;
-    min-height: 25px;
+
+.list-title,
+.author-text {
+  display: block;
+  color: #fff;
+  text-decoration: none;
 }
-.cardHeadband {
-    background-color: #399cca;
-    padding: .25rem;
-    color: white;
-    font-size: 1.3rem;
+
+.list-title:hover {
+  text-decoration: underline;
 }
-.listItem {
-    list-style-type: disc!important;
+
+.author-text {
+  font-size: 14px;
+  padding: 0.25rem 0.25rem 0.5rem;
+  opacity: 0.9;
 }
-.authorText {
-    color:#ffffff;
-    font-size: 14px;
-    position: relative;
-    top: -5px;
-    text-decoration: none;
+
+.author-text:hover {
+  color: #fff;
+  opacity: 1;
+  text-decoration: underline;
+}
+
+.list-preview {
+  display: block;
+  padding-top: 1rem;
+  color: inherit;
+  text-decoration: none;
+  transition: background-color 0.2s;
+}
+
+.list-preview:hover {
+  background-color: #f1f9fd;
+}
+
+ul {
+  max-height: 118px;
+  overflow: hidden;
+  margin-bottom: 0;
+}
+
+li {
+  list-style-type: disc;
+}
+
+.double-button {
+  width: 100%;
+  border-radius: 0;
+}
+
+a:focus-visible {
+  outline: 2px solid #fff;
+  outline-offset: -2px;
+}
+
+.list-preview:focus-visible {
+  outline-color: #47c5ff;
 }

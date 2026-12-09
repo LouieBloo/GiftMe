@@ -1,22 +1,20 @@
 <ng-template #content let-modal>
-    <div class="main">
-        <div class="modal-header">
-            <app-close class="close pl-0 pb-0 pr-1 pt-2" aria-label="Close" (callback)="modal.dismiss('Cross click')">
-            </app-close>
-        </div>
-        <div class="modal-body pt-0 mb-1">
-            <div class="row">
-                <div class="col-12">
-                    <h5 class="primaryFontColor text-center mb-0">{{item.claimedUser ? 'Un-claim Item' : 'Claim Item'}}</h5>
-                    <p id="desc" class="secondaryFontColor text-center">{{item.claimedUser ? 'You will NOT buy this item' : 'Claim this item so others do not buy it?'}}</p>
-                </div>
-            </div>
-            <div class="row mt-2">
-                <div class="col-12 d-flex justify-content-center">
-                    <button class="btn btn-success btn-width mr-1" type="button" (click)="item.claimedUser ? unClaim() : claim()">{{item.claimedUser ? 'Un-Claim' : 'Claim'}}</button>
-                    <button class="btn btn-danger btn-width ml-1" type="button" (click)="modal.dismiss('Cross click')">Back</button>
-                </div>
-            </div>
-        </div>
+  <div class="modal-header">
+    <app-close class="close pl-0 pb-0 pr-1 pt-2" (callback)="modal.dismiss()" />
+  </div>
+  <div class="modal-body pt-0 mb-1">
+    @if (item.claimedUser) {
+      <h5 class="primaryFontColor text-center mb-0">Un-claim Item</h5>
+      <p class="secondaryFontColor text-center">You will NOT buy this item</p>
+    } @else {
+      <h5 class="primaryFontColor text-center mb-0">Claim Item</h5>
+      <p class="secondaryFontColor text-center">Claim this item so others do not buy it?</p>
+    }
+    <div class="d-flex justify-content-center mt-2">
+      <button class="btn btn-success btn-width mr-1" type="button" (click)="item.claimedUser ? unClaim() : claim()">
+        {{ item.claimedUser ? 'Un-Claim' : 'Claim' }}
+      </button>
+      <button class="btn btn-secondary btn-width ml-1" type="button" (click)="modal.dismiss()">Back</button>
     </div>
+  </div>
 </ng-template>

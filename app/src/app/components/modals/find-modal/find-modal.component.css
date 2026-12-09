@@ -1,22 +1,12 @@
-.modal-header{
-    border:0;
+#searchBox {
+  width: 250px;
+  font-size: 1.25rem;
 }
-#searchBox{
-    width:250px;
-    /* height:40px; */
-    font-size:1.25rem;
+
+.search-button {
+  width: 100%;
 }
-#searchIcon{
-    font-size:1.5rem;
-}
-#searchButton{
-    width:100%;
-}
-#searchButton span{
-    position: relative;
-    left:-7px;
-}
-button{
-    
-    border-radius: 0;
+
+.search-button i {
+  font-size: 1.5rem;
 }

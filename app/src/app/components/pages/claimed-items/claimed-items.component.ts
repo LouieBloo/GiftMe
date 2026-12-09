@@ -1,34 +1,35 @@
-import { Component, OnInit, ChangeDetectionStrategy } from '@angular/core';
+import { Component, OnInit, inject } from '@angular/core';
+import { Title } from '@angular/platform-browser';
 import { WishListItem } from 'src/app/models/wish-list';
 import { WishListItemService } from 'src/app/services/wish-list-item/wish-list-item.service';
-import { Title } from '@angular/platform-browser';
+import { LoadingSpinnerComponent } from '../../app/loading-spinner/loading-spinner.component';
+import { ListItemSingleComponent } from '../../lists/list-items/list-item-single/list-item-single.component';
 
 @Component({
-    selector: 'app-claimed-items',
-    templateUrl: './claimed-items.component.html',
-    styleUrls: ['./claimed-items.component.css'],
-    changeDetection: ChangeDetectionStrategy.Eager,
-    standalone: false
+  selector: 'app-claimed-items',
+  imports: [LoadingSpinnerComponent, ListItemSingleComponent],
+  templateUrl: './claimed-items.component.html',
+  styleUrls: ['./claimed-items.component.css'],
 })
 export class ClaimedItemsComponent implements OnInit {
+  private itemService = inject(WishListItemService);
+  private titleService = inject(Title);
 
-  claimedItems:WishListItem[];
-  loading:boolean = true;
-
-  constructor(private itemService:WishListItemService,private titleService:Title) { }
+  claimedItems: WishListItem[] = [];
+  loading = true;
 
   ngOnInit() {
-    this.itemService.getClaimed().subscribe(result=>{
-      if(result){
-        this.claimedItems = result;
-      }
-      this.loading = false;
-    },error=>{
-      console.error("Error fetching claimed Items: ",error);
-      this.loading = false;
-    })
+    this.titleService.setTitle('Claimed Items');
 
-    this.titleService.setTitle("Claimed Items");
+    this.itemService.getClaimed().subscribe({
+      next: result => {
+        this.claimedItems = result ?? [];
+        this.loading = false;
+      },
+      error: error => {
+        console.error('Error fetching claimed Items: ', error);
+        this.loading = false;
+      },
+    });
   }
-
 }

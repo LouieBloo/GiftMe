@@ -1,38 +1,29 @@
-import { Component, OnInit, ViewChild, ElementRef, Input, ChangeDetectionStrategy } from '@angular/core';
-import { NgbModal } from '@ng-bootstrap/ng-bootstrap';
+import { Component, Input, OnInit, inject, output } from '@angular/core';
 import { IconsService } from 'src/app/services/icons/icons.service';
 import { WishListItem } from 'src/app/models/wish-list';
+import { CloseComponent } from '../../buttons/close/close.component';
+import { TemplateModal } from '../template-modal';
 
 @Component({
-    selector: 'app-edit-icon',
-    templateUrl: './edit-icon.component.html',
-    styleUrls: ['./edit-icon.component.css'],
-    changeDetection: ChangeDetectionStrategy.Eager,
-    standalone: false
+  selector: 'app-edit-icon',
+  imports: [CloseComponent],
+  templateUrl: './edit-icon.component.html',
+  styleUrls: ['./edit-icon.component.css'],
 })
-export class EditIconComponent implements OnInit {
+export class EditIconComponent extends TemplateModal implements OnInit {
+  @Input() item: WishListItem;
+  readonly saved = output<void>();
 
-  @ViewChild('content') input: ElementRef;
-  @Input('finishCallback') finishCallback:any;
-  @Input('item') item:WishListItem;
-
-  allIcons:string[] = null;
-
-  constructor(private modalService: NgbModal,private iconService:IconsService) { }
+  private iconService = inject(IconsService);
+  allIcons: string[] = [];
 
   ngOnInit() {
-    this.iconService.get(result=>{
-      this.allIcons = result;
-    })
+    this.iconService.get(icons => this.allIcons = icons ?? []);
   }
 
-  open(){
-    this.modalService.open(this.input, { centered: true });
-  }
-
-  iconClicked(iconName:string){
+  iconClicked(iconName: string) {
     this.item.icon = iconName;
-    this.finishCallback();
-    this.modalService.dismissAll();
+    this.saved.emit();
+    this.close();
   }
 }

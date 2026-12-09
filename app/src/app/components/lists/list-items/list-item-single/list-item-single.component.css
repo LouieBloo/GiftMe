@@ -1,70 +1,106 @@
-#icon{
-    font-size:3rem;
-}
-#iconBuy{
-    font-size:1.5rem;
-}
-.smallIcon{
-    /* font-size:1.1rem; */
-}
-.claimBanner{
-    position: relative;
-    top:15px;
-    font-weight: 500;
-}
-.popupTextSize{
-    font-size:1.2rem;
-    font-weight: 500
-}
-#editLinkButton{
-    color:inherit;
-    text-decoration: inherit;
-
+.item-icon {
+  font-size: 3rem;
 }
 
-#noEditLinkButton{
-    background: none;
-    border:none;
-}
-#editIconButton{
-    background: none;
-    border:none;
-}
-#deleteButton{
-    color:#ff6767;
-    position: absolute;
-    right:5px;
-    top:-35px;
-    font-size:2rem;
-    cursor: pointer;
-}
-#mainRow{
-    /* box-shadow: 0px 0px 7px 0px #C7C7C7; */
-}
-#claimButton{
-    
-}
-.leftAlignedText{
-    position: relative;
-    left:0px;
-}
-.itemMenuIcon{
-    /* position: relative; */
-    /* left:10px; */
-    background: none;
-    border:none;
-}
-.itemMenuIcon span{
-    font-size: 1.9rem;
-}
-.dropdown-toggle::after {
-    display:none;
-}
-#editIconText{
-    min-width:80px;
-    font-size:0.9rem;
+.icon-button,
+.menu-button,
+.text-link,
+.claim-banner button {
+  padding: 0;
+  background: none;
+  border: 0;
+  cursor: pointer;
 }
 
-.claimButtonText{
-    font-size: 0.9rem;
+.icon-button {
+  text-align: center;
+}
+
+.icon-button i {
+  display: block;
+  transition: color 0.2s, transform 0.2s;
+}
+
+.icon-button:hover i,
+.icon-button:focus-visible i {
+  color: #47c5ff;
+  transform: scale(1.08);
+}
+
+.edit-icon-text {
+  display: block;
+  min-width: 80px;
+  font-size: 0.9rem;
+  color: #399cca;
+}
+
+.text-link {
+  align-self: flex-start;
+  text-decoration: underline;
+  font-size: 1rem;
+}
+
+.text-link:hover,
+a:hover {
+  color: #0095ff !important;
+}
+
+.action-button {
+  padding: 0;
+  background: none;
+  border: 0;
+  font-size: 1.2rem;
+  font-weight: 500;
+  cursor: pointer;
+  transition: opacity 0.2s, transform 0.2s;
+}
+
+.action-button:hover {
+  opacity: 0.75;
+  transform: translateY(-1px);
+}
+
+.action-button:active {
+  transform: translateY(0);
+}
+
+.action-text {
+  display: block;
+  font-size: 0.9rem;
+}
+
+.menu-button span {
+  font-size: 1.9rem;
+  transition: color 0.2s;
+}
+
+.menu-button:hover span,
+.menu-button:focus-visible span {
+  color: #0095ff !important;
+}
+
+/* Hide the default bootstrap caret on the dropdown toggle. */
+.menu-button::after {
+  display: none;
+}
+
+.claim-banner {
+  position: relative;
+  top: 15px;
+  font-weight: 500;
+}
+
+.claim-banner a,
+.claim-banner button {
+  text-decoration: none;
+}
+
+.claim-banner a:hover,
+.claim-banner button:hover {
+  color: #0095ff !important;
+}
+
+:focus-visible {
+  outline: 2px solid #47c5ff;
+  outline-offset: 2px;
 }

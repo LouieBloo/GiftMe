@@ -1,65 +1,23 @@
-<div class="row">
-  <div class="col-12">
-    <form [formGroup]="formData" (ngSubmit)="onSubmit(formData.value)">
-      <div class="form-group mb-1">
-        <input formControlName="name" required type="text" class="form-control" aria-describedby="nameHelp"
-          placeholder="Name">
-        @if (name.invalid && (name.dirty)) {
-          <div class="alert alert-danger">
-            @if (name.errors.required) {
-              <div>
-                Name is required.
-              </div>
-            }
-          </div>
-        }
-        @if (error?.name?.msg) {
-          <div class="alert alert-danger">
-            {{error.name.msg}}
-          </div>
-        }
-      </div>
-      <div class="form-group mb-1">
-        <input formControlName="email" required type="email" class="form-control" aria-describedby="emailHelp"
-          placeholder="Email">
-
-        <small class="secondaryFontColor mt-0 mb-0">No Email verification required</small>
-        @if (email.invalid && (email.dirty)) {
-          <div class="alert alert-danger">
-            @if (email.errors.required) {
-              <div>
-                Email is required.
-              </div>
-            }
-          </div>
-        }
-        @if (error?.email?.msg) {
-          <div class="alert alert-danger">
-            {{error.email.msg}}
-          </div>
-        }
-      </div>
-      <div class="form-group">
-        <input formControlName="password" required type="password" class="form-control" placeholder="Password (8 digit)">
-        @if (password.invalid && (password.dirty)) {
-          <div class="alert alert-danger">
-            @if (password.errors.required) {
-              <div>
-                Password is required.
-              </div>
-            }
-          </div>
-        }
-        @if (error?.password?.msg) {
-          <div class="alert alert-danger">
-            {{error.password.msg}}
-          </div>
-        }
-      </div>
-      <div class="row d-flex justify-content-center">
-        <button id="submitButton" [disabled]="email.invalid || password.invalid" type="submit" class="btn">Register</button>
-      </div>
-
-    </form>
+<form [formGroup]="formData" (ngSubmit)="onSubmit(formData.getRawValue())">
+  <div class="form-group mb-1">
+    <input formControlName="name" required type="text" class="form-control" placeholder="Name"
+      autocomplete="name">
+    <app-field-error [control]="name" label="Name" [serverError]="error?.name?.msg" />
   </div>
-</div>
+  <div class="form-group mb-1">
+    <input formControlName="email" required type="email" class="form-control" placeholder="Email"
+      autocomplete="email">
+    <small class="secondaryFontColor">No email verification required</small>
+    <app-field-error [control]="email" label="Email" [serverError]="error?.email?.msg" />
+  </div>
+  <div class="form-group">
+    <input formControlName="password" required type="password" class="form-control" placeholder="Password"
+      autocomplete="new-password">
+    <app-field-error [control]="password" label="Password" [serverError]="error?.password?.msg" />
+  </div>
+  <div class="d-flex justify-content-center">
+    <button id="submitButton" [disabled]="formData.invalid" type="submit" class="btn btn-themeMutedBackground">
+      Register
+    </button>
+  </div>
+</form>

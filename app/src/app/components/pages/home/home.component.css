@@ -1,10 +1,12 @@
-#main{
-    max-width:850px;
-    margin:auto;
+#main {
+  max-width: 850px;
+  margin: auto;
 }
-#flex{
-    height:83vh;
+
+#flex {
+  height: 83vh;
 }
-#titleRow h4{
-    font-size:1.5rem;
+
+h4 {
+  font-size: 1.5rem;
 }

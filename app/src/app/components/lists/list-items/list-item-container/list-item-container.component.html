@@ -1,31 +1,19 @@
 @if (editable) {
-  <div class="row">
-    <div class="col-12 mt-2 mb-2 d-flex justify-content-center">
-      <button type="button" id="createListButton" class="btn d-flex justify-content-center align-items-center"
-        (click)="createItem()">
-        <i class="material-icons mr-2">
-          add_circle_outline
-        </i>
-        <h4 class="primaryFontColor mb-0 d-inline pb-1">Create Item</h4>
-      </button>
-    </div>
-    <div class="col-12">
-      <hr>
-      </div>
-    </div>
-  }
+  <div class="d-flex justify-content-center mt-2 mb-2">
+    <button type="button" class="btn create-button d-flex justify-content-center align-items-center"
+      (click)="createItem()">
+      <i class="material-icons mr-2" aria-hidden="true">add_circle_outline</i>
+      <span class="primaryFontColor">Create Item</span>
+    </button>
+  </div>
+  <hr>
+}
 
-  <div class="row mb-4">
-    <div class="col-12" id="itemRow">
-      @for (itemm of list.items; track itemm; let indexx = $index) {
-        <div>
-          <div class="row mb-3">
-            <div class="col-12">
-              <app-list-item-single [item]="itemm" [index]="indexx" [(editable)]="editable" [deleteCallback]="itemDeleted"></app-list-item-single>
-            </div>
-          </div>
-          <hr>
-          </div>
-        }
-      </div>
+<div class="item-column mb-4">
+  @for (item of list.items; track item) {
+    <div class="mb-3">
+      <app-list-item-single [item]="item" [editable]="editable" (deleted)="itemDeleted(item)" />
     </div>
+    <hr>
+  }
+</div>

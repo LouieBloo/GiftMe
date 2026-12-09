@@ -1,38 +1,49 @@
-import { Injectable } from '@angular/core';
-import { Observable } from 'rxjs';
+import { Injectable, inject } from '@angular/core';
 import { AuthService } from '../auth-service/auth.service';
+
+const CACHE_TTL_MS = 60000;
 
 @Injectable({
   providedIn: 'root'
 })
 export class IconsService {
+  private auth = inject(AuthService);
 
-  lastSyncDate:Date;
-  savedIcons:any;
-  waitingForCache:boolean = false;
-  callbacks:any[] = [];
+  lastSyncDate: Date;
+  savedIcons: any;
+  waitingForCache: boolean = false;
+  callbacks: any[] = [];
 
-  constructor(private auth:AuthService) { }
-
-  public get(callback){
-    if(this.waitingForCache){
+  public get(callback: (icons: string[]) => void) {
+    if (this.waitingForCache) {
       this.callbacks.push(callback);
+      return;
     }
-    else if(this.lastSyncDate && (new Date().getMilliseconds() - this.lastSyncDate.getMilliseconds() < 60000)){
-      return callback(this.savedIcons);
-    }else{
-      this.waitingForCache = true;
-      this.callbacks.push(callback);
-      this.auth.request('get','/wishlist/item/icons').subscribe(result=>{
+    if (this.lastSyncDate && Date.now() - this.lastSyncDate.getTime() < CACHE_TTL_MS) {
+      callback(this.savedIcons);
+      return;
+    }
+
+    this.waitingForCache = true;
+    this.callbacks.push(callback);
+    this.auth.request('get', '/wishlist/item/icons').subscribe({
+      next: result => {
         this.lastSyncDate = new Date();
-        this.waitingForCache = false;
         this.savedIcons = result;
-        this.callbacks.forEach(c=>{
-          c(this.savedIcons);
-        })
-        this.callbacks = [];
-      })
-    }
-      
+        this.flushCallbacks();
+      },
+      // Without this the service stays "waiting" forever and the icon picker never loads.
+      error: () => {
+        this.savedIcons = [];
+        this.flushCallbacks();
+      }
+    });
+  }
+
+  private flushCallbacks() {
+    const pending = this.callbacks;
+    this.waitingForCache = false;
+    this.callbacks = [];
+    pending.forEach(callback => callback(this.savedIcons));
   }
 }

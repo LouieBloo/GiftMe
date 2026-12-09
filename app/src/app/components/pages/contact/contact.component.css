@@ -1,0 +1,20 @@
+.email-button {
+  padding: 0.25rem 0.5rem;
+  font-size: 1.25rem;
+  font-weight: 500;
+  background: none;
+  border: 0;
+  border-radius: 4px;
+  cursor: pointer;
+  transition: color 0.2s, background-color 0.2s;
+}
+
+.email-button:hover {
+  color: #0095ff !important;
+  background-color: #f1f9fd;
+}
+
+.email-button:focus-visible {
+  outline: 2px solid #47c5ff;
+  outline-offset: 2px;
+}

@@ -1,5 +1,4 @@
-import { Injectable } from '@angular/core';
-import { LoginModel } from 'src/app/models/auth';
+import { Injectable, inject } from '@angular/core';
 import { AuthService } from '../auth-service/auth.service';
 import { Observable } from 'rxjs';
 
@@ -8,7 +7,7 @@ import { Observable } from 'rxjs';
 })
 export class UserService {
 
-  constructor(private auth: AuthService) { }
+  private auth = inject(AuthService);
 
   public get(userId: string): Observable<any> {
     return this.auth.request('get', '/users/' + userId);

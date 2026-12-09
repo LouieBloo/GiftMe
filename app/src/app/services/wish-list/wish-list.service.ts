@@ -1,4 +1,4 @@
-import { Injectable } from '@angular/core';
+import { Injectable, inject } from '@angular/core';
 import { AuthService } from '../auth-service/auth.service';
 import { WishList } from 'src/app/models/wish-list';
 import { Observable } from 'rxjs';
@@ -9,7 +9,7 @@ import { SearchParameter } from 'src/app/models/auth';
 })
 export class WishListService {
 
-  constructor(private auth:AuthService) { }
+  private auth = inject(AuthService);
 
   public create(list:WishList):Observable<any>{
     return this.auth.request('post','/wishlist',list);
@@ -20,11 +20,9 @@ export class WishListService {
   }
   
   public get(params?:SearchParameter):Observable<any>{
-    if(params){
-      return this.auth.request('post','/wishlist/query',params);
-    }else{
-      return this.auth.request('post','/wishlist/query');
-    }
+    return params
+      ? this.auth.request('post','/wishlist/query',params)
+      : this.auth.request('post','/wishlist/query');
   }
 
   public getExists(id:string):Observable<any>{
@@ -45,6 +43,6 @@ export class WishListService {
   }
 
   public deleteSubscriber(list:WishList):Observable<any>{
-    return this.auth.request('delete','/wishlist/'+list._id+'/subscriber',list);
+    return this.auth.request('delete','/wishlist/'+list._id+'/subscriber');
   }
 }

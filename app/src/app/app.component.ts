@@ -1,20 +1,14 @@
-import { Component, ChangeDetectionStrategy } from '@angular/core';
+import { Component } from '@angular/core';
 import { RouterOutlet } from '@angular/router';
-import { fadeAnimation } from './animations/animations';
+import { MatSidenavModule } from '@angular/material/sidenav';
+import { NotifierModule } from 'angular-notifier';
+import { MenuComponent } from './components/app/menu/menu.component';
+import { ProfileDisplayComponent } from './components/users/profile-display/profile-display.component';
 
 @Component({
-    selector: 'app-root',
-    templateUrl: './app.component.html',
-    styleUrls: ['./app.component.css'],
-    animations: [fadeAnimation],
-    changeDetection: ChangeDetectionStrategy.Eager,
-    standalone: false
+  selector: 'app-root',
+  imports: [RouterOutlet, MatSidenavModule, NotifierModule, MenuComponent, ProfileDisplayComponent],
+  templateUrl: './app.component.html',
+  styleUrls: ['./app.component.css'],
 })
-export class AppComponent {
-  
-  title = 'GiftMeClient';
-
-  prepareRoute(outlet: RouterOutlet) {
-    return outlet && outlet.activatedRouteData && outlet.activatedRouteData['animation'];
-  }
-}
+export class AppComponent {}

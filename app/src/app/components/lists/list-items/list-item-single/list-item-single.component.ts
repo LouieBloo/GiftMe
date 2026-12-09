@@ -1,153 +1,108 @@
-import { Component, OnInit, Input, ViewChild, Output, EventEmitter, ChangeDetectionStrategy } from '@angular/core';
+import { Component, Input, ViewChild, inject, output } from '@angular/core';
+import { NgClass } from '@angular/common';
+import { RouterLink } from '@angular/router';
+import { NgbDropdownModule } from '@ng-bootstrap/ng-bootstrap';
+import { NotifierService } from 'angular-notifier';
+import { Observable } from 'rxjs';
 import { WishListItem, WishList } from 'src/app/models/wish-list';
 import { WishListItemService } from 'src/app/services/wish-list-item/wish-list-item.service';
-import { NotifierService } from 'angular-notifier';
-import { EditLinkComponent } from 'src/app/components/modals/edit-link/edit-link.component';
-import { EditIconComponent } from 'src/app/components/modals/edit-icon/edit-icon.component';
-import { ClaimModalComponent } from 'src/app/components/modals/claim-modal/claim-modal.component';
 import { AuthService } from 'src/app/services/auth-service/auth.service';
+import { apiErrorMessage } from 'src/app/utils/api-error';
+import { EditableTextComponent } from '../../../app/editable-text/editable-text.component';
+import { EditLinkComponent } from '../../../modals/edit-link/edit-link.component';
+import { EditIconComponent } from '../../../modals/edit-icon/edit-icon.component';
+import { ClaimModalComponent } from '../../../modals/claim-modal/claim-modal.component';
+
+const DEFAULT_ICON = 'card_giftcard';
 
 @Component({
-    selector: 'app-list-item-single',
-    templateUrl: './list-item-single.component.html',
-    styleUrls: ['./list-item-single.component.css'],
-    changeDetection: ChangeDetectionStrategy.Eager,
-    standalone: false
+  selector: 'app-list-item-single',
+  imports: [NgClass, RouterLink, NgbDropdownModule, EditableTextComponent, EditLinkComponent, EditIconComponent, ClaimModalComponent],
+  templateUrl: './list-item-single.component.html',
+  styleUrls: ['./list-item-single.component.css'],
 })
-export class ListItemSingleComponent implements OnInit {
+export class ListItemSingleComponent {
+  private wishListItemService = inject(WishListItemService);
+  private notifierService = inject(NotifierService);
+  private auth = inject(AuthService);
 
   @Input() item: WishListItem;
-  @Input() index: any;
-  @Input('editable') editable: boolean;
-  @Input('deleteCallback') deleteCallback:any;
+  @Input() editable: boolean;
+  /** Set on the "claimed gifts" page, where items are shown to the buyer rather than the list's audience. */
+  @Input() claimedOnly: boolean;
+  @Input() claimedList: WishList;
 
-  @Input('claimedOnly') claimedOnly: boolean;
-  @Input('claimedList') claimedList: WishList;
+  readonly deleted = output<void>();
 
   @ViewChild('linkModal') linkModal: EditLinkComponent;
   @ViewChild('iconModal') iconModal: EditIconComponent;
-  @ViewChild('claimModal') claimModal:ClaimModalComponent;
-  userId:string;
+  @ViewChild('claimModal') claimModal: ClaimModalComponent;
 
-  constructor(private wishListItemService: WishListItemService, private notifierService: NotifierService,private auth:AuthService) { }
-
-  ngOnInit() {
-    this.userId = this.auth.getUserDetails() ? this.auth.getUserDetails()._id : null;
+  get icon() { return this.item.icon || DEFAULT_ICON; }
+  get isClaimed() { return !!this.item.claimedUser; }
+  get isBought() { return !!this.item.purchased; }
+  get isClaimedByMe() {
+    const claimedBy = this.item.claimedUser?._id;
+    return !!claimedBy && claimedBy == this.auth.getUserID();
+  }
+  /** Visitors can claim unclaimed items, and yield ones they claimed themselves. */
+  get canClaimOrYield() {
+    return !this.claimedOnly && !this.editable && (!this.isClaimed || this.isClaimedByMe);
   }
 
-  nameEdited = (name: string) => {
+  nameEdited(name: string) {
     if (name == this.item.name) { return; }
     this.item.name = name;
-    if (this.item._id) {
-      this.updateItem();
-    } else {
-      this.createItem();
-    }
+    // The name is what turns a blank draft row into a real item.
+    this.save(true);
   }
 
-  descriptionEdited = (description: string) => {
+  descriptionEdited(description: string) {
     if (description == this.item.description) { return; }
     this.item.description = description;
-    this.updateItem();
+    this.save();
   }
 
-  linkEdited = ()=> {
-    this.updateItem();
-  }
-
-  iconEdited = ()=>{
-    this.updateItem();
-  }
-
-  createItem() {
-    this.wishListItemService.create(this.item).subscribe(result => {
-      if (result && result._id) {
-        this.item = result;
-        this.notifierService.notify("success", "Item Created");
-      }
-    }, error => {
-      console.log("Error creating item: ", error)
-    })
-  }
-
-  updateItem() {
-    if (!this.item._id) { return; }
-    this.wishListItemService.edit(this.item).subscribe(result => {
-      if (result && result._id) {
-        this.item = result;
-        this.notifierService.notify("success", "Item Updated");
-      }
-    }, error => {
-      console.log("Error creating item: ", error)
-      let message:string = "Failed to save item: ";
-      if(error.error.error.link){
-        message += error.error.error.link.msg;
-      }else if(error.error.error.icon){
-        message += error.error.error.icon.msg;
-      }
-      this.notifierService.notify("error", message);
-    })
-  }
-
-  deleteItem(){
-    if(this.item._id){
-      this.wishListItemService.delete(this.item._id).subscribe(result=>{
-        this.notifierService.notify("success","Item Deleted");
-        this.deleteCallback(this.item,this.index);
-      },error=>{
-        console.error("error deleting item: ",error);
-        this.notifierService.notify("error","Error deleting item: " + (error.error?.error?.message ?? error.message));
-      })
-    }else{
-      this.deleteCallback(this.item,this.index);
+  save(createIfNew = false) {
+    if (this.item._id) {
+      this.run(this.wishListItemService.edit(this.item), 'Item Updated', 'Failed to save item');
+    } else if (createIfNew) {
+      this.run(this.wishListItemService.create(this.item), 'Item Created', 'Failed to create item');
     }
   }
 
-  purchaseButtonClicked(){
-    if(this.isItemBought()){
-      this.unPurchaseItem();
-    }else{
-      this.purchaseItem();
+  deleteItem() {
+    if (!this.item._id) {
+      this.deleted.emit();
+      return;
+    }
+    this.run(this.wishListItemService.delete(this.item._id), 'Item Deleted', 'Error deleting item', () => this.deleted.emit());
+  }
+
+  purchaseButtonClicked() {
+    if (this.isBought) {
+      this.run(this.wishListItemService.unPurchase(this.item), 'Item Marked as Un-Bought!', 'Error un-purchasing item',
+        () => this.item.purchased = null);
+    } else {
+      this.run(this.wishListItemService.purchase(this.item), 'Item Marked as Bought!', 'Error purchasing item',
+        result => this.item.purchased = result.purchased);
     }
   }
 
-  purchaseItem(){
-    this.wishListItemService.purchase(this.item).subscribe(result=>{
-      this.item.purchased = result.purchased;
-      this.notifierService.notify("success","Item Marked as Bought!");
-    },error=>{
-      console.log("Error: ",error);
-      this.notifierService.notify("error","Error purchasing item: " + (error.error?.error?.message ?? error.message));
-    })
-  }
-
-  unPurchaseItem(){
-    this.wishListItemService.unPurchase(this.item).subscribe(result=>{
-      this.item.purchased = null;
-      this.notifierService.notify("success","Item Marked as Un-Bought!");
-    },error=>{
-      console.log("Error: ",error);
-      this.notifierService.notify("error","Error un-Purchased item: " + (error.error?.error?.message ?? error.message));
-    })
-  }
-
-  claimButtonClicked(){
-    this.claimModal.open();
-  }
-
-  unClaimButtonClicked(){
-    //this.claimModal.open();
-  }
-
-  isItemClaimed(){
-    return this.item.claimedUser;
-  }
-
-  isItemClaimedByMe(){
-    return this.isItemClaimed() && this.item.claimedUser._id && this.item.claimedUser._id == this.userId;
-  }
-
-  isItemBought(){
-    return this.item.purchased;
+  /** Subscribes to an API call, toasting the outcome. Saves keep the item's identity so parents holding it stay in sync. */
+  private run(request: Observable<any>, success: string, failure: string, onSuccess?: (result: any) => void) {
+    request.subscribe({
+      next: result => {
+        if (onSuccess) {
+          onSuccess(result);
+        } else if (result?._id) {
+          Object.assign(this.item, result);
+        } else {
+          return;
+        }
+        this.notifierService.notify('success', success);
+      },
+      error: error => this.notifierService.notify('error', `${failure}: ${apiErrorMessage(error)}`),
+    });
   }
 }

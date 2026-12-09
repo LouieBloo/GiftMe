@@ -1,7 +1,5 @@
 import { TestBed } from '@angular/core/testing';
-import { provideRouter, Router, RouterLink } from '@angular/router';
-import { MatListModule } from '@angular/material/list';
-import { MatIconModule } from '@angular/material/icon';
+import { provideRouter, Router } from '@angular/router';
 import { MenuComponent } from './menu.component';
 import { AuthService } from 'src/app/services/auth-service/auth.service';
 
@@ -11,8 +9,7 @@ describe('MenuComponent', () => {
   beforeEach(async () => {
     auth.logout.mockClear();
     await TestBed.configureTestingModule({
-      declarations: [MenuComponent],
-      imports: [RouterLink, MatListModule, MatIconModule],
+      imports: [MenuComponent],
       providers: [provideRouter([]), { provide: AuthService, useValue: auth }],
     }).compileComponents();
   });

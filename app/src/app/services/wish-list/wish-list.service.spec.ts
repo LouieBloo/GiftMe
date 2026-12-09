@@ -48,7 +48,7 @@ describe('WishListService', () => {
     service.addSubscriber(list);
     service.deleteSubscriber(list);
     expect(request).toHaveBeenNthCalledWith(1, 'post', '/wishlist/l1/subscriber', list);
-    expect(request).toHaveBeenNthCalledWith(2, 'delete', '/wishlist/l1/subscriber', list);
+    expect(request).toHaveBeenNthCalledWith(2, 'delete', '/wishlist/l1/subscriber');
   });
 
   it('returns the observable from AuthService', () => {

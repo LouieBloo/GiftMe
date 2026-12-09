@@ -50,3 +50,33 @@ describe('IconsService', () => {
     expect(service.savedIcons).toEqual(['cake']);
   });
 });
+
+describe('IconsService caching', () => {
+  it('serves cached icons within the ttl and refetches after it', () => {
+    vi.useFakeTimers();
+    const request = vi.fn().mockReturnValue({ subscribe: (o: any) => o.next(['cake']) });
+    TestBed.configureTestingModule({ providers: [{ provide: AuthService, useValue: { request } }] });
+    const service = TestBed.inject(IconsService);
+
+    service.get(vi.fn());
+    service.get(vi.fn());
+    expect(request).toHaveBeenCalledTimes(1);
+
+    vi.advanceTimersByTime(61000);
+    service.get(vi.fn());
+    expect(request).toHaveBeenCalledTimes(2);
+    vi.useRealTimers();
+  });
+
+  it('recovers when the request fails', () => {
+    const request = vi.fn().mockReturnValue({ subscribe: (o: any) => o.error(new Error('x')) });
+    TestBed.configureTestingModule({ providers: [{ provide: AuthService, useValue: { request } }] });
+    const service = TestBed.inject(IconsService);
+    const cb = vi.fn();
+
+    service.get(cb);
+
+    expect(cb).toHaveBeenCalledWith([]);
+    expect(service.waitingForCache).toBe(false);
+  });
+});

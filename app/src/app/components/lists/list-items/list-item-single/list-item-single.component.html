@@ -1,145 +1,103 @@
-<div id="mainRow" class="row pt-2 pb-2 animated fadeIn">
-  <!-- <i *ngIf="editable" id="deleteButton" (click)="deleteItem()" class="material-icons">
-  delete_forever
-</i> -->
-<div class="col-12 pl-4">
-  <div class="row">
-    <!--Icon-->
-    <div class="col-2 d-flex justify-content-center align-items-center ">
-      @if (editable) {
-        <div>
-          <button type="button" id="editIconButton" class="btn colorSwap " (click)="iconModal.open()">
-            <i class="material-icons primaryFontColor" id="icon">
-              {{item.icon ? item.icon : 'card_giftcard'}}
-            </i>
-            <h6 class="mb-0" id="editIconText">Edit Icon</h6>
+<div class="row pt-2 pb-2 animated fadeIn">
+  <div class="col-12 pl-4">
+    <div class="row">
+      <!-- Icon -->
+      <div class="col-2 d-flex justify-content-center align-items-center">
+        @if (editable) {
+          <button type="button" class="icon-button" aria-label="Edit icon" (click)="iconModal.open()">
+            <i class="material-icons primaryFontColor item-icon" aria-hidden="true">{{ icon }}</i>
+            <span class="edit-icon-text">Edit Icon</span>
           </button>
-        </div>
-      }
-      @if (!claimedOnly && !editable) {
-        <div>
-          <i class="material-icons primaryFontColor" id="icon">
-            {{item.icon ? item.icon : 'card_giftcard'}}
-          </i>
+        } @else if (claimedOnly) {
+          <button type="button" class="icon-button" [attr.aria-label]="isBought ? 'Mark as not bought' : 'Mark as bought'"
+            (click)="purchaseButtonClicked()">
+            <i class="material-icons item-icon" [ngClass]="isBought ? 'greenColor' : 'primaryFontColor'" aria-hidden="true">
+              {{ isBought ? 'check_circle' : icon }}
+            </i>
+          </button>
+        } @else {
+          <i class="material-icons primaryFontColor item-icon" aria-hidden="true">{{ icon }}</i>
+        }
+      </div>
+
+      <!-- Name, description and link -->
+      <div class="col-8 pr-0 d-flex flex-column justify-content-center mt-sm-2">
+        <app-editable-text default="Tap To Edit Name" [text]="item.name" (saved)="nameEdited($event)"
+          fontSize="1.3rem" fontColor="#4c4c4c" [editable]="editable" width="250px" textAlign="left" />
+        @if (editable || item.description) {
+          <app-editable-text default="Tap To Edit Description" [text]="item.description"
+            (saved)="descriptionEdited($event)" fontSize="1.1rem" fontColor="#ababab" [editable]="editable"
+            width="250px" textAlign="left" />
+        }
+        @if (editable) {
+          <button type="button" class="text-link themeFontColorMuted" (click)="linkModal.open()">
+            {{ item.link ? 'Edit Url' : 'Tap To Add Url' }}
+          </button>
+        } @else if (item.link) {
+          <a class="themeFontColorMuted" [href]="item.link" target="_blank" rel="noopener noreferrer">Visit Link</a>
+        }
+      </div>
+
+      <!-- Claim / purchase / menu -->
+      @if (canClaimOrYield) {
+        <div class="col-2 d-flex flex-column justify-content-center">
+          <button type="button" class="action-button" [ngClass]="isClaimedByMe ? 'text-warning' : 'themeFontColorMuted'"
+            (click)="claimModal.open()">
+            <span class="material-icons d-block" aria-hidden="true">how_to_vote</span>
+            <span class="action-text">{{ isClaimedByMe ? 'Yield' : 'Claim' }}</span>
+          </button>
         </div>
       }
       @if (claimedOnly) {
-        <div>
-          <i class="material-icons primaryFontColor" [ngClass]="{'primaryFontColor':!isItemBought(),'greenColor':isItemBought()}" id="icon" (click)="purchaseButtonClicked()">
-            {{isItemBought() ? 'check_circle' : (item.icon ? item.icon : 'card_giftcard')}}
-          </i>
-        </div>
-      }
-    </div>
-    <!--Editable Texts-->
-    <div class="col-8 pr-0 d-flex flex-column justify-content-center mt-sm-2 ">
-      <div class="row">
-        <div class="col-12">
-          <app-editable-text default="Tap To Edit Name" [text]="item.name" [finishCallback]="nameEdited"
-            fontSize="1.3rem" fontColor="#4c4c4c" [editable]="editable" width="250px" [text-align]="'left'"
-          class="leftAlignedText" [hyphen]="false"></app-editable-text>
-        </div>
-      </div>
-      @if (editable || item.description) {
-        <div class="row">
-          <div class="col-12 ">
-            <app-editable-text default="Tap To Edit Description" [finishCallback]="descriptionEdited"
-              fontSize="1.1rem" fontColor="#ababab" [(text)]="item.description" [editable]="editable"
-            width="250px" [text-align]="'left'" class="leftAlignedText"></app-editable-text>
-          </div>
-        </div>
-      }
-      <div class="row">
-        <div class="col-12">
-          @if (editable) {
-            <h6 class="themeFontColorMuted" (click)="linkModal.open()"><u>{{item.link
-              ? 'Edit Url'
-            : 'Tap To Add Url'}}</u></h6>
-          }
-          @if (!editable && item.link) {
-            <a class="d-flex align-items-center themeFontColorMuted" href="{{item.link}}"
-            target="_blank">Visit Link</a>
-          }
-        </div>
-      </div>
-    </div>
-    <!--Claim/Unclaim Button-->
-    @if (!claimedOnly && !editable && (!isItemClaimed() || (isItemClaimed() && isItemClaimedByMe()))) {
-      <div
-        class="col-2 d-flex flex-column justify-content-center">
-        <button id="claimButton" class="btn noBorder p-0 popupTextSize" [ngClass]="{'themeFontColorMuted': !isItemClaimedByMe(), 'text-warning': isItemClaimedByMe()}"
-          (click)="claimButtonClicked()">
-          <span class="material-icons smallIcon d-block">how_to_vote</span>
-          <p class="mb-0 claimButtonText">{{isItemClaimedByMe() ? 'Yield' : 'Claim'}}</p>
-        </button>
-      </div>
-    }
-    <!--Purchase-->
-    @if (claimedOnly) {
-      <div class="col-2 d-flex flex-column justify-content-center">
-        <button id="claimButton" class="btn noBorder p-0 popupTextSize" [ngClass]="{'themeFontColorMuted': !isItemBought(), 'text-warning': isItemBought()}"
-          (click)="purchaseButtonClicked()">
-          <span class="material-icons smallIcon d-block">add_shopping_cart</span>
-          <p class="mb-0 claimButtonText">{{isItemBought() ? 'Sell' : 'Buy'}}</p>
-        </button>
-      </div>
-    }
-    <!--Toggle Menu to delete Item-->
-    @if (editable) {
-      <div class="col-2 d-flex justify-content-center align-items-center">
-        <div ngbDropdown container="body" class="">
-          <!--Dropdown Toggle Button-->
-          <button type="button" class="colorSwap itemMenuIcon claimButtonText" ngbDropdownToggle id="dropdownBasic1">
-            <span class="material-icons themeFontColorMuted">
-              playlist_add
-            </span>
+        <div class="col-2 d-flex flex-column justify-content-center">
+          <button type="button" class="action-button" [ngClass]="isBought ? 'text-warning' : 'themeFontColorMuted'"
+            (click)="purchaseButtonClicked()">
+            <span class="material-icons d-block" aria-hidden="true">add_shopping_cart</span>
+            <span class="action-text">{{ isBought ? 'Sell' : 'Buy' }}</span>
           </button>
-          <!--Editable Menu-->
-          @if (editable) {
-            <div ngbDropdownMenu aria-labelledby="dropdownBasic1">
-              <button ngbDropdownItem id="" class="btn noBorder popupTextSize d-flex align-items-center text-danger"
-                (click)="deleteItem()">
-                <span class="material-icons smallIcon mr-2 ">delete_forever</span><u class=" ">Delete</u></button>
-              </div>
-            }
+        </div>
+      }
+      @if (editable) {
+        <div class="col-2 d-flex justify-content-center align-items-center">
+          <div ngbDropdown container="body">
+            <button type="button" class="menu-button" ngbDropdownToggle aria-label="Item options">
+              <span class="material-icons themeFontColorMuted" aria-hidden="true">playlist_add</span>
+            </button>
+            <div ngbDropdownMenu>
+              <button type="button" ngbDropdownItem class="d-flex align-items-center text-danger" (click)="deleteItem()">
+                <span class="material-icons mr-2" aria-hidden="true">delete_forever</span>Delete
+              </button>
+            </div>
           </div>
         </div>
       }
 
-      <!--Bottom Status Banners-->
-      @if (isItemClaimedByMe() && !claimedOnly) {
-        <div class="col-12 claimBanner">
-          <div class="text-center d-flex justify-content-center align-items-center themeFontColorMuted" (click)="claimButtonClicked()">
-            <span class="material-icons themeFontColorMuted mr-2">
-              redeem
-            </span> You will buy this gift
-          </div>
-        </div>
-      }
-      @if (isItemClaimed() && !isItemClaimedByMe() && !claimedOnly) {
-        <div class="col-12 claimBanner">
-          <div class="text-center d-flex justify-content-center align-items-center text-warning">
-            <span class="material-icons text-warning mr-2">
-              redeem
-            </span> {{item.claimedUser.name ? ('Claimed by '+ item.claimedUser.name) : 'Claimed By Another'}}
-          </div>
-        </div>
-      }
+      <!-- Status banners -->
       @if (claimedOnly) {
-        <div class="col-12 claimBanner">
-          <a [routerLink]="'/wishlists/' + claimedList._id">
-            <div class="text-center d-flex justify-content-center align-items-center themeFontColorMuted">
-              <span class="material-icons themeFontColorMuted mr-2">
-                view_list
-              </span> {{item.owner.name}}'s {{claimedList.name}} list
-            </div>
+        <div class="col-12 claim-banner">
+          <a class="d-flex justify-content-center align-items-center themeFontColorMuted"
+            [routerLink]="'/wishlists/' + claimedList._id">
+            <span class="material-icons mr-2" aria-hidden="true">view_list</span>
+            {{ item.owner.name }}'s {{ claimedList.name }} list
           </a>
         </div>
+      } @else if (isClaimedByMe) {
+        <div class="col-12 claim-banner">
+          <button type="button" class="d-flex justify-content-center align-items-center themeFontColorMuted w-100"
+            (click)="claimModal.open()">
+            <span class="material-icons mr-2" aria-hidden="true">redeem</span>You will buy this gift
+          </button>
+        </div>
+      } @else if (isClaimed) {
+        <div class="col-12 claim-banner d-flex justify-content-center align-items-center text-warning">
+          <span class="material-icons mr-2" aria-hidden="true">redeem</span>
+          {{ item.claimedUser.name ? 'Claimed by ' + item.claimedUser.name : 'Claimed By Another' }}
+        </div>
       }
-
     </div>
-
   </div>
-  <app-edit-link #linkModal [(item)]="item" [finishCallback]="linkEdited"></app-edit-link>
-  <app-edit-icon #iconModal [(item)]="item" [finishCallback]="iconEdited"></app-edit-icon>
-  <app-claim-modal #claimModal [(item)]="item"></app-claim-modal>
+</div>
+
+<app-edit-link #linkModal [item]="item" (saved)="save()" />
+<app-edit-icon #iconModal [item]="item" (saved)="save()" />
+<app-claim-modal #claimModal [item]="item" />
