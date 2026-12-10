@@ -3,27 +3,20 @@ import { inject } from '@angular/core';
 import { SEO_ROUTES } from '@giftme/shared';
 import { GuardService } from './services/auth-service/guard/guard.service';
 import { LandingPageComponent } from './components/pages/landing-page/landing-page.component';
-import { HomeComponent } from './components/pages/home/home.component';
-import { MyListsComponent } from './components/pages/my-lists/my-lists.component';
-import { ListPageComponent } from './components/pages/list-page/list-page.component';
-import { ClaimedItemsComponent } from './components/pages/claimed-items/claimed-items.component';
-import { RecentListsComponent } from './components/pages/recent-lists/recent-lists.component';
-import { ContactComponent } from './components/pages/contact/contact.component';
-import { ResetPasswordComponent } from './components/pages/reset-password/reset-password.component';
 
 const requireLogin = () => inject(GuardService).canActivate();
 
 export const routes: Routes = [
   { path: '', component: LandingPageComponent, title: SEO_ROUTES.landing.title },
-  { path: 'home', component: HomeComponent, canActivate: [requireLogin], title: SEO_ROUTES.home.title },
+  { path: 'home', loadComponent: () => import('./components/pages/home/home.component').then((m) => m.HomeComponent), canActivate: [requireLogin], title: SEO_ROUTES.home.title },
   // open to logged-out visitors: creating a list there prompts them to sign up first
-  { path: 'wishlists', component: MyListsComponent, title: SEO_ROUTES.wishlists.title },
+  { path: 'wishlists', loadComponent: () => import('./components/pages/my-lists/my-lists.component').then((m) => m.MyListsComponent), title: SEO_ROUTES.wishlists.title },
   // the owner's own list (editable), and the public view through a share link
-  { path: 'wishlists/:id', component: ListPageComponent, canActivate: [requireLogin], title: SEO_ROUTES.myList.title },
-  { path: 'l/:token', component: ListPageComponent, title: SEO_ROUTES.sharedList.title },
-  { path: 'items/claimed', component: ClaimedItemsComponent, canActivate: [requireLogin], title: SEO_ROUTES.claimedItems.title },
-  { path: 'engagement/wishlists', component: RecentListsComponent, canActivate: [requireLogin], title: SEO_ROUTES.recentLists.title },
-  { path: 'contact', component: ContactComponent, title: SEO_ROUTES.contact.title },
-  { path: 'reset-password/:token', component: ResetPasswordComponent, title: SEO_ROUTES.resetPassword.title },
+  { path: 'wishlists/:id', loadComponent: () => import('./components/pages/list-page/list-page.component').then((m) => m.ListPageComponent), canActivate: [requireLogin], title: SEO_ROUTES.myList.title },
+  { path: 'l/:token', loadComponent: () => import('./components/pages/list-page/list-page.component').then((m) => m.ListPageComponent), title: SEO_ROUTES.sharedList.title },
+  { path: 'items/claimed', loadComponent: () => import('./components/pages/claimed-items/claimed-items.component').then((m) => m.ClaimedItemsComponent), canActivate: [requireLogin], title: SEO_ROUTES.claimedItems.title },
+  { path: 'engagement/wishlists', loadComponent: () => import('./components/pages/recent-lists/recent-lists.component').then((m) => m.RecentListsComponent), canActivate: [requireLogin], title: SEO_ROUTES.recentLists.title },
+  { path: 'contact', loadComponent: () => import('./components/pages/contact/contact.component').then((m) => m.ContactComponent), title: SEO_ROUTES.contact.title },
+  { path: 'reset-password/:token', loadComponent: () => import('./components/pages/reset-password/reset-password.component').then((m) => m.ResetPasswordComponent), title: SEO_ROUTES.resetPassword.title },
   { path: '**', redirectTo: '' },
 ];
