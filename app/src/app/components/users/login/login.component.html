@@ -1,12 +1,14 @@
-<form [formGroup]="formData" (ngSubmit)="onSubmit(formData.getRawValue())">
+<form [formGroup]="formData" (ngSubmit)="onSubmit(formData.getRawValue())" aria-label="Login form">
   <div class="form-group mb-1">
     <input formControlName="email" required type="email" class="form-control" placeholder="Email"
+      aria-label="Email address" [attr.aria-invalid]="email.dirty && email.invalid"
       autocomplete="email">
     <app-field-error [control]="email" label="Email" [serverError]="error?.email?.msg" />
   </div>
   @if (showingPassword) {
     <div class="form-group">
       <input formControlName="password" required type="password" class="form-control" placeholder="Password"
+        aria-label="Password" [attr.aria-invalid]="password.dirty && password.invalid"
         autocomplete="current-password">
       <app-field-error [control]="password" label="Password" [serverError]="error?.password?.msg" />
     </div>

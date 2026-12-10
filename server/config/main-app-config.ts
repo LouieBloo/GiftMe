@@ -32,14 +32,16 @@ const config = {
   // Directory containing the built Angular app. When set, the server serves it (and falls back to index.html) next to /api.
   staticDir: process.env.STATIC_DIR || undefined,
   clientUrl: process.env.CLIENT_URL || 'https://www.gimmie.gifts',
-  // Comma separated list of allowed browser origins. Empty = allow any origin.
+  // Comma separated list of allowed browser origins. Empty = any origin in development, same-origin only in production.
   corsOrigins: list(process.env.CORS_ORIGINS),
   // Number of reverse proxies in front of the app (Heroku = 1). Needed for correct client IPs / rate limiting.
   trustProxy: process.env.TRUST_PROXY === undefined ? 1 : Number(process.env.TRUST_PROXY),
   rateLimit: {
     enabled: flag(process.env.RATE_LIMIT, (process.env.NODE_ENV || 'development') !== 'test'),
     windowMs: 15 * 60 * 1000,
-    max: Number(process.env.RATE_LIMIT_MAX) || 30
+    max: Number(process.env.RATE_LIMIT_MAX) || 30,
+    // requests per window per IP for the (much chattier) wishlist API
+    apiMax: Number(process.env.RATE_LIMIT_API_MAX) || 600
   }
 };
 

@@ -2,7 +2,7 @@ import { check } from 'express-validator';
 import Item from '../../../models/wishlist-item.js';
 import { fail } from '../../../lib/errors.js';
 import { mongoId, text } from '../../../lib/validators.js';
-import { iconNames } from '@giftme/shared';
+import { allIconNames } from '@giftme/shared';
 import * as notificationService from '../../../notifications/notification-service.js';
 
 export const validation = [
@@ -10,7 +10,7 @@ export const validation = [
   text('name', 2, 75, 'Name must be 2-75 characters long').optional(),
   check('link').isString().bail().trim().isURL().withMessage('Invalid link').optional({ values: 'null' }),
   text('description', 2, 256, 'Invalid Description').optional({ values: 'null' }),
-  check('icon').isString().bail().isIn(iconNames).withMessage('Invalid Icon').optional({ values: 'null' })
+  check('icon').isString().bail().isIn(allIconNames).withMessage('Invalid Icon').optional({ values: 'null' })
 ];
 
 export async function handler(req) {
@@ -43,6 +43,7 @@ export async function handler(req) {
   // never reveal to the list owner who claimed the item
   const response = updated.toObject();
   delete response.claimedUser;
+  delete response.guestClaim;
 
   return { status: 200, response };
 }

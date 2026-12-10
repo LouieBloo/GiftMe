@@ -20,9 +20,18 @@ describe('WishListService', () => {
     expect(request).toHaveBeenCalledWith('post', '/wishlist', list);
   });
 
-  it('edit patches /wishlist/:id', () => {
-    service.edit(list);
-    expect(request).toHaveBeenCalledWith('patch', '/wishlist/l1', list);
+  it('edit patches only the editable fields to /wishlist/:id', () => {
+    service.edit({ ...list, shareToken: 'secret', visibility: 'link' });
+    expect(request).toHaveBeenCalledWith('patch', '/wishlist/l1', { name: 'Birthday', address: undefined, finishDate: undefined });
+  });
+
+  it('manages sharing through the list route', () => {
+    service.setVisibility(list, 'link');
+    service.regenerateShareToken(list);
+    service.getShared('tok en');
+    expect(request).toHaveBeenNthCalledWith(1, 'patch', '/wishlist/l1', { visibility: 'link' });
+    expect(request).toHaveBeenNthCalledWith(2, 'patch', '/wishlist/l1', { regenerateShareToken: true });
+    expect(request).toHaveBeenNthCalledWith(3, 'get', '/wishlist/shared/tok%20en');
   });
 
   it('get queries with params when provided', () => {
@@ -35,13 +44,11 @@ describe('WishListService', () => {
     expect(request).toHaveBeenCalledWith('post', '/wishlist/query');
   });
 
-  it('getExists / getSingle / delete hit the id routes', () => {
-    service.getExists('l1');
+  it('getSingle / delete hit the id routes', () => {
     service.getSingle('l1');
     service.delete('l1');
-    expect(request).toHaveBeenNthCalledWith(1, 'get', '/wishlist/l1/exists');
-    expect(request).toHaveBeenNthCalledWith(2, 'get', '/wishlist/l1');
-    expect(request).toHaveBeenNthCalledWith(3, 'delete', '/wishlist/l1');
+    expect(request).toHaveBeenNthCalledWith(1, 'get', '/wishlist/l1');
+    expect(request).toHaveBeenNthCalledWith(2, 'delete', '/wishlist/l1');
   });
 
   it('manages subscribers on /wishlist/:id/subscriber', () => {

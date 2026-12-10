@@ -61,3 +61,6 @@ import 'zone.js';  // Included with Angular CLI.
 /***************************************************************************************************
  * APPLICATION IMPORTS
  */
+
+/** ng-bootstrap's datepicker uses `$localize` for its labels; this defines it globally. */
+import '@angular/localize/init';

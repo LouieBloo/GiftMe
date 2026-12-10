@@ -1,15 +1,19 @@
 @if (router.url != '/') {
   <div class="d-flex justify-content-end align-items-center mt-2 mt-sm-4 mr-sm-4 mb-2">
     @if (auth.isLoggedIn()) {
-      <button type="button" class="btn bold primaryFontColor d-flex align-items-center" (click)="openMenuOrAuth(false)">
+      <button type="button" class="btn bold primaryFontColor d-flex align-items-center"
+        aria-label="Open navigation menu" [attr.aria-expanded]="sidenav?.opened ?? false"
+        (click)="openMenuOrAuth(false)">
         <i class="material-icons mr-2" aria-hidden="true">menu</i>Menu
       </button>
     } @else if (firstTimeLoad) {
-      <button type="button" class="btn d-flex align-items-center" (click)="openMenuOrAuth(true)">
+      <button type="button" class="btn d-flex align-items-center" aria-label="Register for a free account"
+        (click)="openMenuOrAuth(true)">
         <i class="material-icons mr-2" aria-hidden="true">touch_app</i>Register
       </button>
     } @else {
-      <button type="button" class="btn d-flex align-items-center" (click)="openMenuOrAuth(false)">
+      <button type="button" class="btn d-flex align-items-center" aria-label="Log in to your account"
+        (click)="openMenuOrAuth(false)">
         <i class="material-icons mr-2" aria-hidden="true">lock_open</i>Login
       </button>
     }

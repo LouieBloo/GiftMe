@@ -1,41 +1,46 @@
-<div class="card mb-4 animated" [class.fadeIn]="showEditHint">
+<article class="card mb-4 animated" [class.fadeIn]="showEditHint">
   @if (editable) {
-    <div class="card-top-row d-flex justify-content-end">
-      <button type="button" class="delete-button" aria-label="Delete list" (click)="deleteModal.open()">
+    <div class="card-top-row d-flex justify-content-between align-items-center">
+      <span class="list-status" [class.public]="list.visibility === 'link'">{{ list.visibility === 'link' ? 'Public' : 'Draft' }}</span>
+      <button type="button" class="delete-button"
+        [attr.aria-label]="'Delete ' + (list.name || 'Untitled List')" (click)="deleteModal.open()">
         <i class="material-icons" aria-hidden="true">highlight_off</i>
       </button>
     </div>
   }
   <div class="card-headband text-center shadow" [class.pb-0]="!editable">
-    <a class="list-title" [routerLink]="'/wishlists/' + list._id">{{ list.name || 'Untitled List' }}</a>
+    <a class="list-title" [routerLink]="link">{{ list.name || 'Untitled List' }}</a>
     @if (!editable) {
-      <a class="author-text" [routerLink]="'/wishlists/owner/' + list.owner._id">by {{ list.owner.name | titlecase }}</a>
+      <span class="author-text">by {{ list.owner.name | titlecase }}</span>
     }
   </div>
 
-  <a class="list-preview" [routerLink]="'/wishlists/' + list._id">
+  <a class="list-preview" [routerLink]="link" [attr.aria-label]="'Open ' + (list.name || 'Untitled List')">
     <ul>
       @for (item of list.items; track item) {
-        <li class="primaryFontColor">{{ item.name | titlecase }}</li>
+        <li class="primaryFontColor"><span class="item-name">{{ item.name | titlecase }}</span></li>
       }
     </ul>
   </a>
 
-  <div class="btn-group d-flex">
+  <div class="btn-group d-flex" role="group" [attr.aria-label]="'Actions for ' + (list.name || 'Untitled List')">
     @if (editable) {
-      <button type="button" [routerLink]="'/wishlists/' + list._id" class="btn double-button btn-themeMuted"
+      <button type="button" [routerLink]="link" class="btn double-button btn-themeMuted"
+        [attr.aria-label]="'Edit ' + (list.name || 'Untitled List')"
         #editButton="ngbTooltip" ngbTooltip="Tap to Edit" autoClose="outside" placement="bottom" container="body">
         <i class="material-icons" aria-hidden="true">edit</i> Edit
       </button>
     } @else {
-      <button type="button" [routerLink]="'/wishlists/' + list._id" class="btn double-button btn-themeMuted bold">
+      <button type="button" [routerLink]="link" class="btn double-button btn-themeMuted bold"
+        [attr.aria-label]="'View ' + (list.name || 'Untitled List')">
         <i class="material-icons" aria-hidden="true">remove_red_eye</i> View
       </button>
     }
-    <button type="button" class="btn double-button btn-themeMuted" (click)="share()">
+    <button type="button" class="btn double-button btn-themeMuted"
+      [attr.aria-label]="'Share ' + (list.name || 'Untitled List')" (click)="share()">
       <i class="material-icons" aria-hidden="true">mobile_screen_share</i> Share
     </button>
   </div>
-</div>
+</article>
 
 <app-delete-modal #deleteModal (confirmed)="deleted.emit(list)" />

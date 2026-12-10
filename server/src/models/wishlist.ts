@@ -11,6 +11,10 @@ export interface IWishlist {
   dateCreated: Date;
   finishDate?: Date | null;
   pendingNotificationJobId?: string | null;
+  /** 'private' = owner only; 'link' = anyone holding the share link can view the list. */
+  visibility?: 'private' | 'link';
+  /** Unguessable token used in share links. Only honoured while visibility is 'link'. */
+  shareToken?: string | null;
 }
 
 export interface IWishlistMethods {
@@ -31,8 +35,12 @@ const schema = new Schema<IWishlist, WishlistModel, IWishlistMethods>({
   }],
   dateCreated: { type: Date, default: Date.now },
   finishDate: { type: Date },
-  pendingNotificationJobId: { type: String }
+  pendingNotificationJobId: { type: String },
+  visibility: { type: String, enum: ['private', 'link'], default: 'private' },
+  shareToken: { type: String }
 });
+
+schema.index({ shareToken: 1 }, { unique: true, sparse: true });
 
 schema.methods.addSubscriber = function (userId) {
   if (!this.subscribers.some(s => String(s.userId) === String(userId))) {

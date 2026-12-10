@@ -198,3 +198,23 @@ router-outlet + * {
     router-outlet + * { animation: none; }
     .modal, .modal-backdrop { animation: none; }
 }
+
+/*** Accessibility ***/
+.skip-link {
+    position: absolute;
+    left: -9999px;
+    top: 0;
+    z-index: 2000;
+    padding: 0.75rem 1.25rem;
+    background: var(--gg-blue-bold);
+    color: #fff;
+    font-weight: 500;
+    text-decoration: none;
+}
+.skip-link:focus {
+    left: 0.5rem;
+    top: 0.5rem;
+    color: #fff;
+    outline: 3px solid #fff;
+    box-shadow: 0 2px 8px rgba(0, 0, 0, 0.25);
+}

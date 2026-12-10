@@ -1,4 +1,4 @@
-import { Component, DestroyRef, Input, OnInit, ViewChild, inject } from '@angular/core';
+import { ChangeDetectionStrategy, Component, DestroyRef, Input, OnInit, ViewChild, inject } from '@angular/core';
 import { takeUntilDestroyed } from '@angular/core/rxjs-interop';
 import { Router } from '@angular/router';
 import { NgbModal } from '@ng-bootstrap/ng-bootstrap';
@@ -12,6 +12,7 @@ const VIEWED_APP_STORAGE_KEY = 'hasViewedApp';
 
 @Component({
   selector: 'app-profile-display',
+  changeDetection: ChangeDetectionStrategy.Eager,
   imports: [LoginSignupModalComponent, WelcomeModalComponent],
   templateUrl: './profile-display.component.html',
   styleUrls: ['./profile-display.component.css'],

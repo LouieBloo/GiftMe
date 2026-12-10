@@ -1,9 +1,10 @@
-import { Component, input } from '@angular/core';
+import { ChangeDetectionStrategy, Component, input } from '@angular/core';
 import { AbstractControl } from '@angular/forms';
 
 /** Validation feedback for one form control: client-side errors once touched, plus any message the server returned. */
 @Component({
   selector: 'app-field-error',
+  changeDetection: ChangeDetectionStrategy.Eager,
   template: `
     @if (control().dirty && control().errors?.['required']) {
       <div class="alert alert-danger" role="alert">{{ label() }} is required.</div>

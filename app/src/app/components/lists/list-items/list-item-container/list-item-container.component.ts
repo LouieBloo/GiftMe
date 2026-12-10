@@ -1,9 +1,10 @@
-import { Component, Input } from '@angular/core';
+import { ChangeDetectionStrategy, Component, Input } from '@angular/core';
 import { WishList, WishListItem } from 'src/app/models/wish-list';
 import { ListItemSingleComponent } from '../list-item-single/list-item-single.component';
 
 @Component({
   selector: 'app-list-item-container',
+  changeDetection: ChangeDetectionStrategy.Eager,
   imports: [ListItemSingleComponent],
   templateUrl: './list-item-container.component.html',
   styleUrls: ['./list-item-container.component.css'],

@@ -3,8 +3,8 @@
     <app-loading-spinner />
   </div>
 } @else if (notFound) {
-  <div class="text-center mt-5">
-    <h3 class="primaryFontColor">List not found</h3>
+  <div class="text-center mt-5" role="status">
+    <h1 class="h3 primaryFontColor">List not found</h1>
     <p class="secondaryFontColor">It may have been deleted, or the link is incorrect.</p>
     <a class="btn btn-themeMuted" routerLink="/wishlists">Back to lists</a>
   </div>
@@ -13,6 +13,8 @@
     @if (isMyList) {
       <div id="saveListIdDiv">
         <button type="button" class="btn bold d-flex align-items-center edit-toggle" (click)="toggleEditable()"
+          [attr.aria-pressed]="editable"
+          [attr.aria-label]="editable ? 'Save wishlist changes' : 'Edit wishlist'"
           [class.themeFontColorMuted]="!editable" [class.text-success]="editable">
           <i class="material-icons mr-2" aria-hidden="true">{{ editable ? 'save' : 'create' }}</i>
           {{ editable ? 'Save' : 'Edit' }}
@@ -23,32 +25,51 @@
     <div class="pb-2">
       <div class="d-flex justify-content-center mt-4 pt-2">
         <app-editable-text default="Tap To Edit Title" [text]="list.name" (saved)="nameEdited($event)"
+          headingLevel="h1" ariaLabel="Wishlist title"
           fontSize="2rem" fontColor="#4c4c4c" [editable]="editable" width="360px" #titleTooltip="ngbTooltip"
           ngbTooltip="Tap any part of the list to edit" placement="top" triggers="manual" />
       </div>
       @if (editable || list.address) {
         <div class="d-flex justify-content-center align-items-center">
           <app-editable-text id="address" default="Tap To Edit Address" [text]="list.address"
+            ariaLabel="Delivery address"
             (saved)="addressEdited($event)" fontSize="1rem" fontColor="#ababab" [editable]="editable" width="360px" />
         </div>
+      } @else if (list.addressHidden) {
+        <p class="text-center secondaryFontColor mb-0" id="address-hidden">
+          <i class="material-icons align-middle" aria-hidden="true">lock</i>
+          The delivery address is shown once you claim a gift
+        </p>
       }
 
-      <div class="d-flex justify-content-center mt-3">
-        <button type="button" class="btn list-action purpleColor bold" (click)="share()">
+      <div class="d-flex justify-content-center align-items-center mt-3">
+        <button type="button" class="btn list-action purpleColor bold" aria-label="Copy share link to clipboard"
+          (click)="share()">
           <i class="material-icons" aria-hidden="true">mobile_screen_share</i> Share
         </button>
         <button type="button" class="btn list-action themeFontColorBold bold ml-2" (click)="subscribeClicked()"
+          [attr.aria-pressed]="isSubscribed()"
+          [attr.aria-label]="isSubscribed() ? 'Unsubscribe from wishlist notifications' : 'Subscribe to wishlist notifications'"
           [disabled]="isMyList">
           <i class="material-icons" aria-hidden="true">add_alert</i>
           {{ isSubscribed() ? 'Un-Subscribe' : 'Subscribe' }}
         </button>
+        @if (isMyList) {
+          <div class="custom-control custom-switch ml-3">
+            <input type="checkbox" class="custom-control-input" id="sharing-toggle" [checked]="list.visibility === 'link'"
+              (change)="setSharing($any($event.target).checked)">
+            <label class="custom-control-label bold primaryFontColor" for="sharing-toggle">
+              {{ list.visibility === 'link' ? 'Public' : 'Draft' }}
+            </label>
+          </div>
+        }
       </div>
 
       <div class="row mt-4 pt-3">
         <div class="col-6">
           @if (editable || list.finishDate) {
             <div id="dateWrapper">
-              <h6 id="dateTitle" class="mb-0 ml-2 primaryFontColor">Finish Date:</h6>
+              <label id="dateTitle" for="finishDate" class="mb-0 ml-2 primaryFontColor d-block">Finish Date:</label>
               <div class="d-flex justify-content-start align-items-center">
                 <button type="button" id="calendarButton" class="primaryFontColor pl-0" aria-label="Pick a finish date"
                   [disabled]="!editable" (click)="finishDatePicker.toggle()">
@@ -56,6 +77,7 @@
                 </button>
                 <input [readOnly]="!editable" class="form-control text-center pl-0 pr-0 bold" id="finishDate"
                   [class.readOnlyDate]="!editable" placeholder="dd-mm-yyyy" name="finishDate"
+                  aria-label="Event finish date"
                   [(ngModel)]="list.datePickerDate" (dateSelect)="finishDateChanged()" ngbDatepicker
                   #finishDatePicker="ngbDatepicker" (click)="editable && finishDatePicker.toggle()">
               </div>
@@ -63,10 +85,10 @@
           }
         </div>
         <div class="col-6">
-          <a class="d-flex justify-content-end owner-link themeFontColorMuted" [routerLink]="'/wishlists/owner/' + list.owner._id">
+          <div class="d-flex justify-content-end owner-link themeFontColorMuted">
             <i class="material-icons mr-2" aria-hidden="true">face</i>
-            <span class="bold text-center">{{ editable ? 'Your List' : (list.owner.name | titlecase) }}</span>
-          </a>
+            <span class="bold text-center">{{ editable ? 'Your List' : (list.owner?.name | titlecase) }}</span>
+          </div>
         </div>
       </div>
     </div>

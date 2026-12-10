@@ -1,4 +1,4 @@
-import { Component, Input, ViewChild, inject, output } from '@angular/core';
+import { ChangeDetectionStrategy, Component, Input, ViewChild, inject, output } from '@angular/core';
 import { NgClass } from '@angular/common';
 import { RouterLink } from '@angular/router';
 import { NgbDropdownModule } from '@ng-bootstrap/ng-bootstrap';
@@ -6,7 +6,6 @@ import { NotifierService } from 'angular-notifier';
 import { Observable } from 'rxjs';
 import { WishListItem, WishList } from 'src/app/models/wish-list';
 import { WishListItemService } from 'src/app/services/wish-list-item/wish-list-item.service';
-import { AuthService } from 'src/app/services/auth-service/auth.service';
 import { apiErrorMessage } from 'src/app/utils/api-error';
 import { EditableTextComponent } from '../../../app/editable-text/editable-text.component';
 import { EditLinkComponent } from '../../../modals/edit-link/edit-link.component';
@@ -17,6 +16,7 @@ const DEFAULT_ICON = 'card_giftcard';
 
 @Component({
   selector: 'app-list-item-single',
+  changeDetection: ChangeDetectionStrategy.Eager,
   imports: [NgClass, RouterLink, NgbDropdownModule, EditableTextComponent, EditLinkComponent, EditIconComponent, ClaimModalComponent],
   templateUrl: './list-item-single.component.html',
   styleUrls: ['./list-item-single.component.css'],
@@ -24,7 +24,6 @@ const DEFAULT_ICON = 'card_giftcard';
 export class ListItemSingleComponent {
   private wishListItemService = inject(WishListItemService);
   private notifierService = inject(NotifierService);
-  private auth = inject(AuthService);
 
   @Input() item: WishListItem;
   @Input() editable: boolean;
@@ -41,10 +40,10 @@ export class ListItemSingleComponent {
   get icon() { return this.item.icon || DEFAULT_ICON; }
   get isClaimed() { return !!this.item.claimedUser; }
   get isBought() { return !!this.item.purchased; }
-  get isClaimedByMe() {
-    const claimedBy = this.item.claimedUser?._id;
-    return !!claimedBy && claimedBy == this.auth.getUserID();
-  }
+  get isClaimedByMe() { return !!this.item.claimedByMe; }
+  get claimedByName() { return typeof this.item.claimedUser === 'object' ? this.item.claimedUser?.name : undefined; }
+  /** Where the claimed-gifts page sends people: the list's share link, if it is still shared. */
+  get claimedListLink() { return this.claimedList?.shareToken ? '/l/' + this.claimedList.shareToken : null; }
   /** Visitors can claim unclaimed items, and yield ones they claimed themselves. */
   get canClaimOrYield() {
     return !this.claimedOnly && !this.editable && (!this.isClaimed || this.isClaimedByMe);

@@ -1,4 +1,4 @@
-import { Component, inject, output } from '@angular/core';
+import { ChangeDetectionStrategy, Component, inject, output } from '@angular/core';
 import { NonNullableFormBuilder, ReactiveFormsModule, Validators } from '@angular/forms';
 import { AuthService } from 'src/app/services/auth-service/auth.service';
 import { EventService } from 'src/app/services/event/event.service';
@@ -6,6 +6,7 @@ import { FieldErrorComponent } from '../../app/field-error/field-error.component
 
 @Component({
   selector: 'app-register',
+  changeDetection: ChangeDetectionStrategy.Eager,
   imports: [ReactiveFormsModule, FieldErrorComponent],
   templateUrl: './register.component.html',
   styleUrls: ['./register.component.css'],

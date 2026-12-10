@@ -2,7 +2,9 @@
   <h1 class="text-center primaryFontColor">Contact Us</h1>
 </div>
 <div class="my-5 text-center">
-  <button type="button" class="email-button themeFontColorMuted" (click)="copyEmail()" #copiedTooltip="ngbTooltip"
+  <button type="button" class="email-button themeFontColorMuted"
+    [attr.aria-label]="'Copy email address ' + email + ' to clipboard'"
+    (click)="copyEmail()" #copiedTooltip="ngbTooltip"
     ngbTooltip="Copied address to clipboard" placement="bottom" triggers="manual">
     <i class="material-icons mr-2" aria-hidden="true">email</i>{{ email }}
   </button>

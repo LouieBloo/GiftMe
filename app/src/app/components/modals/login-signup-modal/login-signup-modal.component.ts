@@ -1,4 +1,4 @@
-import { Component } from '@angular/core';
+import { ChangeDetectionStrategy, Component } from '@angular/core';
 import { NgbNavModule } from '@ng-bootstrap/ng-bootstrap';
 import { CloseComponent } from '../../buttons/close/close.component';
 import { LoginComponent } from '../../users/login/login.component';
@@ -9,6 +9,7 @@ export type AuthTab = 'registerTab' | 'loginTab';
 
 @Component({
   selector: 'app-login-signup-modal',
+  changeDetection: ChangeDetectionStrategy.Eager,
   imports: [NgbNavModule, CloseComponent, LoginComponent, RegisterComponent],
   templateUrl: './login-signup-modal.component.html',
 })

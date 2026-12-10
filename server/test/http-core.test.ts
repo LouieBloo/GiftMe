@@ -25,6 +25,13 @@ describe('app basics', () => {
     expect(res.body).toContain('card_giftcard');
   });
 
+  it('serves the full icon list without auth', async () => {
+    const res = await request(app).get('/api/wishlist/item/icons/all');
+    expect(res.status).toBe(200);
+    expect(res.body).toContain('card_giftcard');
+    expect(res.body.length).toBeGreaterThan(1000);
+  });
+
   it('sets security headers and does not advertise express', async () => {
     const res = await request(app).get('/api/');
     expect(res.headers['x-powered-by']).toBeUndefined();
@@ -70,10 +77,10 @@ describe('authentication middleware', () => {
   });
 
   it('optional-auth routes work with no token and with a garbage token', async () => {
-    vi.spyOn(models.List, 'exists').mockResolvedValue({ _id: 'x' });
-    const id = oid();
-    expect((await request(app).get(`/api/wishlist/${id}/exists`)).status).toBe(200);
-    const bad = await request(app).get(`/api/wishlist/${id}/exists`).set('Authorization', 'Bearer garbage');
+    vi.spyOn(models.List, 'find').mockReturnValue(fakeQuery([{ _id: oid(), owner: { _id: oid() }, items: [] }]));
+    const url = '/api/wishlist/shared/abcdefghijklmnop1234';
+    expect((await request(app).get(url)).status).toBe(200);
+    const bad = await request(app).get(url).set('Authorization', 'Bearer garbage');
     expect(bad.status).toBe(200);
   });
 
@@ -82,7 +89,7 @@ describe('authentication middleware', () => {
     vi.spyOn(models.List, 'find').mockReturnValue(fakeQuery([
       { _id: oid(), owner: { _id: ownerId }, items: [{ claimedUser: { _id: oid() } }] }
     ]));
-    const res = await request(app).get(`/api/wishlist/${oid()}`).set('Authorization', 'Bearer garbage');
+    const res = await request(app).get('/api/wishlist/shared/abcdefghijklmnop1234').set('Authorization', 'Bearer garbage');
     expect(res.body[0].items[0].claimedUser).toBe(true); // anonymous view: only "claimed"
   });
 });
@@ -97,16 +104,16 @@ describe('route manager', () => {
   });
 
   it('uses the thrown status and error body from handlers', async () => {
-    vi.spyOn(models.List, 'exists').mockResolvedValue(null);
-    const res = await request(app).get(`/api/wishlist/${oid()}/exists`);
+    vi.spyOn(models.List, 'find').mockReturnValue(fakeQuery([]));
+    const res = await request(app).get('/api/wishlist/shared/abcdefghijklmnop1234');
     expect(res.status).toBe(404);
-    expect(res.body).toEqual({ error: { message: 'Not Found' }, status: 404 });
+    expect(res.body).toEqual({ error: { message: 'List not found' }, status: 404 });
   });
 
   it('turns unexpected errors into a generic 500 without leaking details', async () => {
     quiet();
-    vi.spyOn(models.List, 'exists').mockRejectedValue(new Error('mongo://user:secret@host exploded'));
-    const res = await request(app).get(`/api/wishlist/${oid()}/exists`);
+    vi.spyOn(models.List, 'find').mockImplementation(() => { throw new Error('mongo://user:secret@host exploded'); });
+    const res = await request(app).get('/api/wishlist/shared/abcdefghijklmnop1234');
     expect(res.status).toBe(500);
     expect(JSON.stringify(res.body)).not.toMatch(/secret|exploded/);
   });

@@ -1,8 +1,6 @@
 <div class="mt-2">
-  <h1 class="text-center primaryFontColor">{{ editable ? 'My Lists' : userName + "'s Lists" }}</h1>
-  @if (editable) {
-    <h5 class="text-center secondaryFontColor">Create and delete your lists</h5>
-  }
+  <h1 class="text-center primaryFontColor">My Lists</h1>
+  <p class="h5 text-center secondaryFontColor">Create and delete your lists</p>
 </div>
 
 @if (editable) {
@@ -27,7 +25,7 @@
       }
     </div>
     @if (!allLists.length) {
-      <h5 class="text-center primaryFontColor mt-4">- no lists yet -</h5>
+      <p class="h5 text-center primaryFontColor mt-4" role="status">- no lists yet -</p>
     }
   </div>
 }

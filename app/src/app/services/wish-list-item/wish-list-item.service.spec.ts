@@ -32,16 +32,18 @@ describe('WishListItemService', () => {
 
   it('claim / unclaim patch the claim routes', () => {
     service.claim(item);
+    service.claim(item, 'Bob');
     service.unclaim(item);
-    expect(request).toHaveBeenNthCalledWith(1, 'patch', '/wishlist/item/i1/claim', item);
-    expect(request).toHaveBeenNthCalledWith(2, 'patch', '/wishlist/item/i1/unclaim', item);
+    expect(request).toHaveBeenNthCalledWith(1, 'patch', '/wishlist/item/i1/claim', {});
+    expect(request).toHaveBeenNthCalledWith(2, 'patch', '/wishlist/item/i1/claim', { guestName: 'Bob' });
+    expect(request).toHaveBeenNthCalledWith(3, 'patch', '/wishlist/item/i1/unclaim', {});
   });
 
   it('purchase / unPurchase patch the purchase routes', () => {
     service.purchase(item);
     service.unPurchase(item);
-    expect(request).toHaveBeenNthCalledWith(1, 'patch', '/wishlist/item/i1/purchase', item);
-    expect(request).toHaveBeenNthCalledWith(2, 'patch', '/wishlist/item/i1/unpurchase', item);
+    expect(request).toHaveBeenNthCalledWith(1, 'patch', '/wishlist/item/i1/purchase', {});
+    expect(request).toHaveBeenNthCalledWith(2, 'patch', '/wishlist/item/i1/unpurchase', {});
   });
 
   it('getClaimed reads /wishlist/item/claimed', () => {

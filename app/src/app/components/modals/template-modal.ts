@@ -8,6 +8,8 @@ export abstract class TemplateModal {
   protected modalService = inject(NgbModal);
 
   open(): void {
+    // ng-bootstrap marks the rest of the page aria-hidden; a still-focused opener button would be hidden while focused.
+    (document.activeElement as HTMLElement | null)?.blur();
     this.modalService.open(this.content, { centered: true });
   }
 

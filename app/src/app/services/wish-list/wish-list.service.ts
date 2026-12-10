@@ -16,7 +16,8 @@ export class WishListService {
   }
 
   public edit(list:WishList):Observable<any>{
-    return this.auth.request('patch','/wishlist/' + list._id,list);
+    const {name,address,finishDate} = list;
+    return this.auth.request('patch','/wishlist/' + list._id,{name,address,finishDate});
   }
   
   public get(params?:SearchParameter):Observable<any>{
@@ -25,8 +26,18 @@ export class WishListService {
       : this.auth.request('post','/wishlist/query');
   }
 
-  public getExists(id:string):Observable<any>{
-    return this.auth.request('get','/wishlist/' + id + '/exists');
+  /** A list through its share link; works without an account while the owner has link sharing on. */
+  public getShared(token:string):Observable<any>{
+    return this.auth.request('get','/wishlist/shared/' + encodeURIComponent(token));
+  }
+
+  public setVisibility(list:WishList, visibility:'private'|'link'):Observable<any>{
+    return this.auth.request('patch','/wishlist/' + list._id,{visibility});
+  }
+
+  /** Replaces the share link, so every link handed out before stops working. */
+  public regenerateShareToken(list:WishList):Observable<any>{
+    return this.auth.request('patch','/wishlist/' + list._id,{regenerateShareToken:true});
   }
 
   public getSingle(id:string):Observable<any>{

@@ -8,6 +8,8 @@ export interface IWishlistItem {
   description?: string | null;
   owner: mongoose.Types.ObjectId;
   claimedUser?: { _id?: mongoose.Types.ObjectId | null } | null;
+  /** A claim made without an account. Only a hash of the guest's browser token is stored. */
+  guestClaim?: { tokenHash?: string | null; name?: string | null } | null;
   dateClaimed?: Date | null;
   purchased?: { datePurchased?: Date | null } | null;
   icon?: string | null;
@@ -31,6 +33,10 @@ const schema = new Schema<IWishlistItem, WishlistItemModel, IWishlistItemMethods
   claimedUser: {
     _id: { type: Schema.Types.ObjectId, ref: 'users' }
   },
+  guestClaim: {
+    tokenHash: { type: String },
+    name: { type: String }
+  },
   dateClaimed: { type: Date },
   purchased: {
     datePurchased: { type: Date }
@@ -46,6 +52,7 @@ schema.methods.claim = function (userId) {
 
 schema.methods.unClaim = function () {
   this.claimedUser = undefined;
+  this.guestClaim = undefined;
   this.dateClaimed = undefined;
   this.purchased = undefined;
 };

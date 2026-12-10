@@ -183,7 +183,7 @@ describe('notification-email-service', () => {
     vi.spyOn(listService, 'getSubscriberEmails').mockResolvedValue(['s@x.com']);
     return vi.spyOn(emailService, 'sendEmail').mockResolvedValue();
   }
-  const list = { _id: 'L1', name: 'My list', owner: { name: 'Owner' }, finishDate: '2030-03-04T12:00:00.000Z' };
+  const list = { _id: 'L1', visibility: 'link', shareToken: 'tok-L1', name: 'My list', owner: { name: 'Owner' }, finishDate: '2030-03-04T12:00:00.000Z' };
 
   it('formats list, item create/update/delete changes (creates first)', async () => {
     const send = setup();
@@ -204,7 +204,7 @@ describe('notification-email-service', () => {
     expect(template).toBe(emailService.templateIds.listUpdate);
     expect(data.listOwnerName).toBe('Owner');
     expect(data.listName).toBe('My list');
-    expect(data.listUrl).toBe(mainConfig.clientUrl + '/wishlists/L1');
+    expect(data.listUrl).toBe(mainConfig.clientUrl + '/l/tok-L1');
     expect(data.listChanges).toEqual([
       { key: 'finishDate', before: '01/02/2030', after: '03/04/2030' },
       { key: 'name', before: 'Old name', after: 'My list' }

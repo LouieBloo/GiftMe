@@ -96,6 +96,25 @@ describe('AuthService', () => {
       req.flush({});
     });
 
+    it('sends the guest token only once one exists, and creates a stable random one on demand', () => {
+      localStorage.removeItem('guestToken');
+      const auth = create();
+      auth.request('get', '/a').subscribe();
+      const first = http.expectOne(environment.apiUrl + '/a');
+      expect(first.request.headers.has('X-Guest-Token')).toBe(false);
+      first.flush({});
+
+      const token = auth.ensureGuestToken();
+      expect(token).toMatch(/^[A-Za-z0-9_-]{32}$/);
+      expect(auth.ensureGuestToken()).toBe(token);
+
+      auth.request('get', '/b').subscribe();
+      const second = http.expectOne(environment.apiUrl + '/b');
+      expect(second.request.headers.get('X-Guest-Token')).toBe(token);
+      second.flush({});
+      localStorage.removeItem('guestToken');
+    });
+
     it.each([
       ['get', 'GET'],
       ['post', 'POST'],

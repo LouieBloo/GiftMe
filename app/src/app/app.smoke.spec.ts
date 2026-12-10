@@ -27,7 +27,7 @@ describe('component smoke tests', () => {
     request: () => of([]),
   };
   const list = {
-    _id: 'l1', name: 'Birthday', owner: { _id: 'u1', name: 'ann' },
+    _id: 'l1', name: 'Birthday', owner: { _id: 'u1', name: 'ann' }, isOwner: true,
     items: [{ _id: 'i1', name: 'Book', listId: 'l1' }],
   };
   const wishLists = { getSingle: vi.fn(() => of([list])), edit: vi.fn(() => of({})) };
@@ -53,8 +53,13 @@ describe('component smoke tests', () => {
     return fixture;
   }
 
-  it('renders the landing page', () => {
-    expect(render(LandingPageComponent).nativeElement.querySelectorAll('li').length).toBe(3);
+  it('renders the landing page with semantic heading and sized hero image', () => {
+    const el = render(LandingPageComponent).nativeElement as HTMLElement;
+    expect(el.querySelectorAll('li').length).toBe(3);
+    expect(el.querySelector('h1')?.textContent).toContain('Forever Free Gift Registry');
+    const img = el.querySelector('img');
+    expect(img?.getAttribute('width')).toBe('1018');
+    expect(img?.getAttribute('height')).toBe('380');
   });
 
   it('renders the home tiles as links when logged in', () => {

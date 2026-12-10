@@ -11,6 +11,7 @@ export class IconsService {
 
   lastSyncDate: Date;
   savedIcons: any;
+  allIcons: string[] | null = null;
   waitingForCache: boolean = false;
   callbacks: any[] = [];
 
@@ -37,6 +38,21 @@ export class IconsService {
         this.savedIcons = [];
         this.flushCallbacks();
       }
+    });
+  }
+
+  /** Every available icon (large list), fetched once on demand. */
+  public getAll(callback: (icons: string[]) => void) {
+    if (this.allIcons) {
+      callback(this.allIcons);
+      return;
+    }
+    this.auth.request('get', '/wishlist/item/icons/all').subscribe({
+      next: result => {
+        this.allIcons = result as string[];
+        callback(this.allIcons);
+      },
+      error: () => callback([])
     });
   }
 

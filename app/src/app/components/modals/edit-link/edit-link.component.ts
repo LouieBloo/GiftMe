@@ -1,4 +1,4 @@
-import { Component, Input, output } from '@angular/core';
+import { ChangeDetectionStrategy, Component, Input, output } from '@angular/core';
 import { FormsModule } from '@angular/forms';
 import { WishListItem } from 'src/app/models/wish-list';
 import { CloseComponent } from '../../buttons/close/close.component';
@@ -6,6 +6,7 @@ import { TemplateModal } from '../template-modal';
 
 @Component({
   selector: 'app-edit-link',
+  changeDetection: ChangeDetectionStrategy.Eager,
   imports: [FormsModule, CloseComponent],
   templateUrl: './edit-link.component.html',
   styleUrls: ['./edit-link.component.css'],

@@ -1,26 +1,29 @@
-<mat-nav-list>
-  <a mat-list-item routerLink="/home">
-    <mat-icon matListItemIcon>home</mat-icon>
-    <span matListItemTitle>Home</span>
-  </a>
-  <a mat-list-item routerLink="/wishlists">
-    <mat-icon matListItemIcon>menu</mat-icon>
-    <span matListItemTitle>My Lists</span>
-  </a>
-  <a mat-list-item routerLink="/engagement/wishlists">
-    <mat-icon matListItemIcon>history</mat-icon>
-    <span matListItemTitle>Recent Lists</span>
-  </a>
-  <a mat-list-item routerLink="/items/claimed">
-    <mat-icon matListItemIcon>shopping_basket</mat-icon>
-    <span matListItemTitle>Claimed Gifts</span>
-  </a>
-  <a mat-list-item routerLink="/contact">
-    <mat-icon matListItemIcon>settings_phone</mat-icon>
-    <span matListItemTitle>Contact Us</span>
-  </a>
-  <a mat-list-item class="logout" role="button" tabindex="0" (click)="logout()" (keydown.enter)="logout()">
-    <mat-icon matListItemIcon>exit_to_app</mat-icon>
-    <span matListItemTitle>Logout</span>
-  </a>
-</mat-nav-list>
+<nav aria-label="Primary navigation">
+  <mat-nav-list>
+    <a mat-list-item routerLink="/home">
+      <mat-icon matListItemIcon aria-hidden="true">home</mat-icon>
+      <span matListItemTitle>Home</span>
+    </a>
+    <a mat-list-item routerLink="/wishlists">
+      <mat-icon matListItemIcon aria-hidden="true">menu</mat-icon>
+      <span matListItemTitle>My Lists</span>
+    </a>
+    <a mat-list-item routerLink="/engagement/wishlists">
+      <mat-icon matListItemIcon aria-hidden="true">history</mat-icon>
+      <span matListItemTitle>Recent Lists</span>
+    </a>
+    <a mat-list-item routerLink="/items/claimed">
+      <mat-icon matListItemIcon aria-hidden="true">shopping_basket</mat-icon>
+      <span matListItemTitle>Claimed Gifts</span>
+    </a>
+    <a mat-list-item routerLink="/contact">
+      <mat-icon matListItemIcon aria-hidden="true">settings_phone</mat-icon>
+      <span matListItemTitle>Contact Us</span>
+    </a>
+    <a mat-list-item class="logout" role="button" tabindex="0" (click)="logout()"
+      (keydown.enter)="logout()" (keydown.space)="$event.preventDefault(); logout()">
+      <mat-icon matListItemIcon aria-hidden="true">exit_to_app</mat-icon>
+      <span matListItemTitle>Logout</span>
+    </a>
+  </mat-nav-list>
+</nav>

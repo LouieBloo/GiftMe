@@ -11,6 +11,7 @@ type HttpMethod = 'post' | 'get' | 'patch' | 'delete' | 'put';
 
 const TOKEN_KEY = 'jwtToken';
 const USER_ID_KEY = '_id';
+const GUEST_TOKEN_KEY = 'guestToken';
 /** How often a long-lived session re-validates its token (7.5 days). */
 const STALE_CHECK_INTERVAL_MS = 1000 * 60 * 60 * 24 * 7.5;
 
@@ -74,6 +75,22 @@ export class AuthService {
     return this._id && this.isLoggedIn() ? this._id : null;
   }
 
+  /** The random token that lets this browser manage gift claims it made without an account (null until one is made). */
+  public getGuestToken(): string | null {
+    return localStorage.getItem(GUEST_TOKEN_KEY);
+  }
+
+  /** Returns this browser's guest token, creating it the first time a guest claims something. */
+  public ensureGuestToken(): string {
+    let token = this.getGuestToken();
+    if (!token) {
+      const bytes = crypto.getRandomValues(new Uint8Array(24));
+      token = btoa(String.fromCharCode(...bytes)).replace(/\+/g, '-').replace(/\//g, '_').replace(/=+$/, '');
+      localStorage.setItem(GUEST_TOKEN_KEY, token);
+    }
+    return token;
+  }
+
   public logout(): void {
     this.token = '';
     this._id = null;
@@ -107,9 +124,11 @@ export class AuthService {
   }
 
   public request(method: HttpMethod, url: string, params?: any): Observable<any> {
-    const headers = new HttpHeaders()
+    let headers = new HttpHeaders()
       .set('Content-Type', 'application/json')
       .set('Authorization', `Bearer ${this.getToken()}`);
+    const guestToken = this.getGuestToken();
+    if (guestToken) headers = headers.set('X-Guest-Token', guestToken);
 
     // GET sends params as a query string, writes send a JSON body, DELETE sends neither.
     const options = method === 'get' ? { headers, params }

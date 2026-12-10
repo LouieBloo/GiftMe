@@ -13,7 +13,8 @@ export async function handler(req) {
     {
       $project: {
         dateCreated: 1, dateClaimed: 1, link: 1, _id: 1, name: 1, description: 1, icon: 1,
-        'list.name': 1, 'list._id': 1, 'owner.name': 1, purchased: 1
+        'list.name': 1, 'list._id': 1, 'list.visibility': 1,
+        'list.shareToken': { $cond: [{ $eq: ['$list.visibility', 'link'] }, '$list.shareToken', null] }, 'owner.name': 1, purchased: 1
       }
     },
     { $sort: { dateClaimed: -1 } },

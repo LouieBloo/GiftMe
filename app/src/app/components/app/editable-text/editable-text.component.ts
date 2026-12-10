@@ -1,4 +1,4 @@
-import { Component, ElementRef, Input, ViewChild, output } from '@angular/core';
+import { ChangeDetectionStrategy, Component, ElementRef, Input, ViewChild, output } from '@angular/core';
 import { FormsModule } from '@angular/forms';
 import { NgStyle } from '@angular/common';
 import { AutofocusDirective } from 'src/app/directives/autofocus/autofocus.directive';
@@ -6,6 +6,7 @@ import { AutofocusDirective } from 'src/app/directives/autofocus/autofocus.direc
 /** Text that turns into a textarea when tapped, emitting `saved` with the new value once editing finishes. */
 @Component({
   selector: 'app-editable-text',
+  changeDetection: ChangeDetectionStrategy.Eager,
   imports: [FormsModule, NgStyle, AutofocusDirective],
   templateUrl: './editable-text.component.html',
   styleUrls: ['./editable-text.component.css'],
@@ -20,16 +21,28 @@ export class EditableTextComponent {
   @Input() hyphen: boolean;
   @Input() textAlign = 'center';
   @Input() text: string;
+  @Input() ariaLabel?: string;
+  @Input() headingLevel: 'h1' | 'h2' | 'h3' | 'p' = 'p';
 
   readonly saved = output<string>();
 
   @ViewChild('input') textEl: ElementRef<HTMLTextAreaElement>;
   editing = false;
 
+  get effectiveAriaLabel(): string {
+    return this.ariaLabel || this.defaultText || 'Editable text';
+  }
+
   startEditing() {
     if (!this.editable) { return; }
     this.editing = true;
     setTimeout(() => this.textEl?.nativeElement.select());
+  }
+
+  onSpaceKey(event: Event) {
+    if (!this.editable) { return; }
+    event.preventDefault();
+    this.startEditing();
   }
 
   finishEditing() {

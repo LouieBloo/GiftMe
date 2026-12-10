@@ -55,3 +55,13 @@ ul {
 .gimmieList {
   padding-inline-start: 0;
 }
+
+/* Give the page a definite height so the "Always Free" bar sticks to the bottom */
+:host {
+  display: block;
+  min-height: 100vh;
+}
+
+#main {
+  min-height: 100vh;
+}

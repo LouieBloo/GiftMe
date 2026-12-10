@@ -32,12 +32,13 @@ export class WishListItemService {
     return this.auth.request('delete','/wishlist/item/'+id);
   }
 
-  public claim(item:WishListItem):Observable<any>{
-    return this.auth.request('patch','/wishlist/item/' + item._id + "/claim",item);
+  /** Claims as the logged-in user, or as a guest (with an optional display name) when logged out. */
+  public claim(item:WishListItem, guestName?:string):Observable<any>{
+    return this.auth.request('patch','/wishlist/item/' + item._id + "/claim",guestName ? {guestName} : {});
   }
   
   public unclaim(item:WishListItem):Observable<any>{
-    return this.auth.request('patch','/wishlist/item/' + item._id + "/unclaim",item);
+    return this.auth.request('patch','/wishlist/item/' + item._id + "/unclaim",{});
   }
   
   public getClaimed():Observable<any>{
@@ -45,10 +46,10 @@ export class WishListItemService {
   }
 
   public purchase(item:WishListItem):Observable<any>{
-    return this.auth.request('patch','/wishlist/item/' + item._id + "/purchase",item);
+    return this.auth.request('patch','/wishlist/item/' + item._id + "/purchase",{});
   }
   
   public unPurchase(item:WishListItem):Observable<any>{
-    return this.auth.request('patch','/wishlist/item/' + item._id + "/unpurchase",item);
+    return this.auth.request('patch','/wishlist/item/' + item._id + "/unpurchase",{});
   }
 }

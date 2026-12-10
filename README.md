@@ -44,3 +44,19 @@ docker run -p 3000:3000 -e DATABASE_URL=mongodb://... -e JWT_SECRET=... giftme
 
 One image: the server serves the API at `/api` and the built Angular app (`STATIC_DIR`) everywhere else, with
 `index.html` as the fallback for client-side routes. Set `TRUST_PROXY` to the number of proxies in front of it.
+
+## Deploying to Railway
+
+1. Create a free MongoDB Atlas M0 cluster, add a database user, and allow network access from `0.0.0.0/0`
+   (Railway has no fixed outbound IPs). Copy the `mongodb+srv://...` connection string.
+2. In Railway: **New Project → Deploy from GitHub repo**. `railway.json` makes it build the `Dockerfile` and
+   health-check `/api/`.
+3. Set these variables on the service:
+   - `DATABASE_URL`: the Atlas connection string (include a database name, e.g. `/giftme`)
+   - `JWT_SECRET`: a long random string (`openssl rand -hex 32`)
+   - `CLIENT_URL`: the public URL, e.g. `https://<app>.up.railway.app`
+4. **Settings → Networking → Generate Domain** for a free `*.up.railway.app` URL (custom domains work too).
+
+Railway injects `PORT` itself; the default `TRUST_PROXY=1` is correct behind its proxy. Optionally set a usage limit
+under the project's billing settings. Email (`SENDING_EMAILS`) and notifications (`SENDING_NOTIFICATIONS`) stay off
+unless you configure SendGrid / Redis.

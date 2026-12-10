@@ -23,18 +23,23 @@
       <!-- Name, description and link -->
       <div class="col-8 pr-0 d-flex flex-column justify-content-center mt-sm-2">
         <app-editable-text default="Tap To Edit Name" [text]="item.name" (saved)="nameEdited($event)"
+          headingLevel="h2" ariaLabel="Item name"
           fontSize="1.3rem" fontColor="#4c4c4c" [editable]="editable" width="250px" textAlign="left" />
         @if (editable || item.description) {
           <app-editable-text default="Tap To Edit Description" [text]="item.description"
+            ariaLabel="Item description"
             (saved)="descriptionEdited($event)" fontSize="1.1rem" fontColor="#ababab" [editable]="editable"
             width="250px" textAlign="left" />
         }
         @if (editable) {
-          <button type="button" class="text-link themeFontColorMuted" (click)="linkModal.open()">
+          <button type="button" class="text-link themeFontColorMuted"
+            [attr.aria-label]="item.link ? 'Edit URL for ' + (item.name || 'item') : 'Add URL for ' + (item.name || 'item')"
+            (click)="linkModal.open()">
             {{ item.link ? 'Edit Url' : 'Tap To Add Url' }}
           </button>
         } @else if (item.link) {
-          <a class="themeFontColorMuted" [href]="item.link" target="_blank" rel="noopener noreferrer">Visit Link</a>
+          <a class="themeFontColorMuted" [href]="item.link" target="_blank" rel="noopener noreferrer"
+            [attr.aria-label]="'Visit link for ' + (item.name || 'item') + ' (opens in new tab)'">Visit Link</a>
         }
       </div>
 
@@ -42,6 +47,7 @@
       @if (canClaimOrYield) {
         <div class="col-2 d-flex flex-column justify-content-center">
           <button type="button" class="action-button" [ngClass]="isClaimedByMe ? 'text-warning' : 'themeFontColorMuted'"
+            [attr.aria-label]="(isClaimedByMe ? 'Un-claim ' : 'Claim ') + (item.name || 'item')"
             (click)="claimModal.open()">
             <span class="material-icons d-block" aria-hidden="true">how_to_vote</span>
             <span class="action-text">{{ isClaimedByMe ? 'Yield' : 'Claim' }}</span>
@@ -51,6 +57,8 @@
       @if (claimedOnly) {
         <div class="col-2 d-flex flex-column justify-content-center">
           <button type="button" class="action-button" [ngClass]="isBought ? 'text-warning' : 'themeFontColorMuted'"
+            [attr.aria-pressed]="isBought"
+            [attr.aria-label]="(isBought ? 'Mark as not bought: ' : 'Mark as bought: ') + (item.name || 'item')"
             (click)="purchaseButtonClicked()">
             <span class="material-icons d-block" aria-hidden="true">add_shopping_cart</span>
             <span class="action-text">{{ isBought ? 'Sell' : 'Buy' }}</span>
@@ -75,15 +83,22 @@
       <!-- Status banners -->
       @if (claimedOnly) {
         <div class="col-12 claim-banner">
-          <a class="d-flex justify-content-center align-items-center themeFontColorMuted"
-            [routerLink]="'/wishlists/' + claimedList._id">
-            <span class="material-icons mr-2" aria-hidden="true">view_list</span>
-            {{ item.owner.name }}'s {{ claimedList.name }} list
-          </a>
+          @if (claimedListLink) {
+            <a class="d-flex justify-content-center align-items-center themeFontColorMuted" [routerLink]="claimedListLink">
+              <span class="material-icons mr-2" aria-hidden="true">view_list</span>
+              {{ item.owner.name }}'s {{ claimedList.name }} list
+            </a>
+          } @else {
+            <span class="d-flex justify-content-center align-items-center themeFontColorMuted">
+              <span class="material-icons mr-2" aria-hidden="true">view_list</span>
+              {{ item.owner.name }}'s {{ claimedList.name }} list (no longer shared)
+            </span>
+          }
         </div>
       } @else if (isClaimedByMe) {
         <div class="col-12 claim-banner">
           <button type="button" class="d-flex justify-content-center align-items-center themeFontColorMuted w-100"
+            [attr.aria-label]="'Manage your claim on ' + (item.name || 'this gift')"
             (click)="claimModal.open()">
             <span class="material-icons mr-2" aria-hidden="true">redeem</span>You will buy this gift
           </button>
@@ -91,7 +106,7 @@
       } @else if (isClaimed) {
         <div class="col-12 claim-banner d-flex justify-content-center align-items-center text-warning">
           <span class="material-icons mr-2" aria-hidden="true">redeem</span>
-          {{ item.claimedUser.name ? 'Claimed by ' + item.claimedUser.name : 'Claimed By Another' }}
+          {{ claimedByName ? 'Claimed by ' + claimedByName : 'Claimed By Another' }}
         </div>
       }
     </div>

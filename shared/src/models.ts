@@ -44,7 +44,10 @@ export interface WishListItem {
   listId?: string;
   description?: string;
   icon?: string;
-  claimedUser?: WishListUser;
+  /** Who claimed it, as far as this viewer may know: a user/guest name, `true` (claimed, anonymous viewer) or empty. */
+  claimedUser?: WishListUser | boolean | null;
+  /** True when the viewer (logged in, or the guest browser) holds the claim. Absent for the list's owner. */
+  claimedByMe?: boolean;
   dateCreated?: Date;
   purchased?: any;
   list?: any;
@@ -63,5 +66,13 @@ export interface WishList {
   address?: string;
   dateCreated?: Date;
   finishDate?: any;
-  subscribers?: ListSubscriber[];
+  /** Whether the viewer is subscribed to the list's updates (the subscriber list itself is never sent). */
+  isSubscribed?: boolean;
+  isOwner?: boolean;
+  /** Owner only: 'private' lists can only be opened by their owner; 'link' lists by anyone with the share link. */
+  visibility?: 'private' | 'link';
+  /** Owner only: the secret in the share link. */
+  shareToken?: string;
+  /** The list has an address that is withheld until the viewer claims an item. */
+  addressHidden?: boolean;
 }

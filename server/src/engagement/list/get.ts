@@ -25,8 +25,9 @@ export async function handler(req) {
   }
 
   const lists = await List.find(
-    { _id: { $in: recent.map(e => e._id) } },
-    { _id: 1, finishDate: 1, name: 1, items: 1 }
+    // lists that have since stopped being shared drop out of the history
+    { _id: { $in: recent.map(e => e._id) }, visibility: 'link' },
+    { _id: 1, finishDate: 1, name: 1, items: 1, shareToken: 1 }
   )
     .populate('owner', { name: 1 })
     .populate('items', { name: 1 })

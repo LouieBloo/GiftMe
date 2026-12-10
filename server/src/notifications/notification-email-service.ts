@@ -57,6 +57,7 @@ export async function sendListChangedEmail(summary) {
     listName: list.name,
     listChanges,
     itemChanges: [...created, ...updated, ...deleted], // creates first
-    listUrl: `${mainConfig.clientUrl}/wishlists/${list._id}`
+    // private lists have no link to send
+    listUrl: list.visibility === 'link' && list.shareToken ? `${mainConfig.clientUrl}/l/${list.shareToken}` : mainConfig.clientUrl
   });
 }

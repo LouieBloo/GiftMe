@@ -1,7 +1,6 @@
-import { Component, OnInit, inject } from '@angular/core';
+import { ChangeDetectionStrategy, Component, OnInit, inject } from '@angular/core';
 import { NonNullableFormBuilder, ReactiveFormsModule, Validators } from '@angular/forms';
 import { Router, ActivatedRoute } from '@angular/router';
-import { Title } from '@angular/platform-browser';
 import { NotifierService } from 'angular-notifier';
 import { UserService } from 'src/app/services/user/user.service';
 import { EventService } from 'src/app/services/event/event.service';
@@ -9,6 +8,7 @@ import { FieldErrorComponent } from '../../app/field-error/field-error.component
 
 @Component({
   selector: 'app-reset-password',
+  changeDetection: ChangeDetectionStrategy.Eager,
   imports: [ReactiveFormsModule, FieldErrorComponent],
   templateUrl: './reset-password.component.html',
   styleUrls: ['./reset-password.component.css'],
@@ -19,7 +19,6 @@ export class ResetPasswordComponent implements OnInit {
   private userService = inject(UserService);
   private notifierService = inject(NotifierService);
   private eventService = inject(EventService);
-  private titleService = inject(Title);
 
   formData = inject(NonNullableFormBuilder).group({
     password: ['', [Validators.required]],
@@ -30,7 +29,6 @@ export class ResetPasswordComponent implements OnInit {
   get password() { return this.formData.controls.password; }
 
   ngOnInit() {
-    this.titleService.setTitle('Reset Password');
     this.token = this.route.snapshot.paramMap.get('token');
   }
 
