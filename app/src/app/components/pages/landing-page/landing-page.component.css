@@ -1,5 +1,7 @@
 .oversize {
   max-width: 100%;
+  /* width/height attributes on the <img> reserve space; auto keeps the aspect ratio when max-height clamps it */
+  width: auto;
   height: auto;
   max-height: 200px;
   margin-top: 75px;
