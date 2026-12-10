@@ -349,3 +349,32 @@ describe('subscribers', () => {
     expect((await request(app).delete(`/api/wishlist/${oid()}/subscriber`).set(bearer())).status).toBe(404);
   });
 });
+
+describe('clearing and validating list/item fields', () => {
+  it('clears address and finishDate with empty values', async () => {
+    stubSave();
+    const uid = oid();
+    const list = new List({ owner: uid, name: 'x', address: 'a long address', finishDate: new Date() });
+    vi.spyOn(List, 'findOne').mockReturnValue(fakeQuery(list));
+    const res = await request(app).patch(`/api/wishlist/${oid()}`).set(bearer(uid)).send({ address: '', finishDate: '' });
+    expect(res.status).toBe(200);
+    expect(res.body.address).toBeNull();
+    expect(res.body.finishDate).toBeNull();
+  });
+
+  it('rejects a garbage finishDate with 422 rather than 500', async () => {
+    const res = await request(app).patch(`/api/wishlist/${oid()}`).set(bearer()).send({ finishDate: 'garbage' });
+    expect(res.status).toBe(422);
+  });
+
+  it('lets an item link and description be cleared with empty strings', async () => {
+    stubSave();
+    const uid = oid();
+    const item = new Item({ owner: uid, name: 'gift', link: 'https://a.com', description: 'desc' });
+    vi.spyOn(Item, 'findOne').mockReturnValue(fakeQuery(item));
+    const res = await request(app).patch(`/api/wishlist/item/${oid()}`).set(bearer(uid)).send({ link: '', description: '' });
+    expect(res.status).toBe(200);
+    expect(res.body.link).toBeNull();
+    expect(res.body.description).toBeNull();
+  });
+});

@@ -214,18 +214,14 @@ describe('claiming', () => {
     expect(res.body.error.message).toBe('Item is already claimed');
   });
 
-  it('force skips the already-claimed check and resets the purchase', async () => {
-    const item = unclaimedItem(oid());
-    vi.spyOn(Item, 'findById').mockReturnValue(fakeQuery(item));
+  it('ignores a force flag: a held item can never be taken over', async () => {
+    vi.spyOn(Item, 'findById').mockReturnValue(fakeQuery(unclaimedItem(oid())));
     vi.spyOn(List, 'findOne').mockReturnValue(sharedList());
-    const update = vi.spyOn(Item, 'findOneAndUpdate').mockReturnValue(fakeQuery(item));
-    vi.spyOn(addSubscriber, 'subscribeFromItemId').mockResolvedValue();
+    const update = vi.spyOn(Item, 'findOneAndUpdate').mockReturnValue(fakeQuery(null));
     const id = oid();
     const res = await request(app).patch(`/api/wishlist/item/${id}/claim`).set(bearer()).send({ force: true });
-    expect(res.status).toBe(200);
-    const [filter, change] = update.mock.calls[0];
-    expect(filter).toEqual({ _id: id });
-    expect(change.$unset).toEqual({ purchased: '', guestClaim: '' });
+    expect(res.status).toBe(409);
+    expect(update.mock.calls[0][0]).toMatchObject({ _id: id, 'claimedUser._id': { $exists: false }, 'guestClaim.tokenHash': { $exists: false } });
   });
 
   it('404s when the item does not exist', async () => {

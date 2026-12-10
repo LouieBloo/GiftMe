@@ -8,8 +8,9 @@ import * as notificationService from '../../notifications/notification-service.j
 export const validation = [
   mongoId('id', 'Id must be a valid id'),
   text('name', 2, 60, 'Name must be 2-60 characters long').optional(),
-  text('address', 2, 256, 'Address must be 2-256 characters long').optional({ values: 'null' }),
-  text('finishDate', 2, 256, 'Date must be 2-256 characters long').optional(),
+  // empty or null clears the field
+  text('address', 2, 256, 'Address must be 2-256 characters long').optional({ values: 'falsy' }),
+  check('finishDate').isString().bail().isISO8601().withMessage('Date must be a valid ISO date').optional({ values: 'falsy' }),
   check('visibility').isString().bail().isIn(['private', 'link']).withMessage('Visibility must be private or link').optional(),
   check('regenerateShareToken').isBoolean().withMessage('regenerateShareToken is a boolean').optional()
 ];
@@ -26,7 +27,7 @@ export async function handler(req) {
   if (req.validParams.name) list.name = req.validParams.name;
   // true PATCH: omitted = unchanged, null = clear
   if (req.body && 'address' in req.body) list.address = req.validParams.address || null;
-  if (req.validParams.finishDate) list.finishDate = req.validParams.finishDate;
+  if (req.body && 'finishDate' in req.body) list.finishDate = req.validParams.finishDate || null;
 
   if (req.validParams.visibility) list.visibility = req.validParams.visibility;
   // a link exists as soon as sharing is on; regenerating revokes every link handed out before

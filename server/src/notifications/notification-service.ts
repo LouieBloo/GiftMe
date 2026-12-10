@@ -69,7 +69,8 @@ export async function listUpdated(newList, beforeList) {
   }
 }
 
-const DIFF_KEYS = ['name', 'description', 'link', 'address', 'finishDate'];
+// `address` is deliberately absent: subscribers must not learn it without claiming a gift.
+const DIFF_KEYS = ['name', 'description', 'link', 'finishDate'];
 
 /** The fields that differ between the new and previous version of an item/list. */
 export function diffItems(newItem, beforeItem) {

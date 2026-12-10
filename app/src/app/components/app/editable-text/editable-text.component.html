@@ -2,7 +2,7 @@
   <textarea #input appAutofocus rows="1" class="editableText" [(ngModel)]="text"
     [attr.aria-label]="effectiveAriaLabel"
     [ngStyle]="{ 'font-size': fontSize, 'color': fontColor, 'width': width, 'text-align': textAlign }"
-    (blur)="finishEditing()" (keydown.enter)="$event.preventDefault(); finishEditing()"
+    enterkeyhint="done" (input)="autoGrow()" (blur)="finishEditing()" (keydown.enter)="$event.preventDefault(); finishEditing()"
     (keydown.escape)="finishEditing()"></textarea>
 } @else {
   @switch (headingLevel) {

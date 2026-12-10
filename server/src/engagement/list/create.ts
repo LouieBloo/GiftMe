@@ -10,6 +10,7 @@ export async function viewList(req, list) {
     const engagement = new Engagement();
     engagement.user = viewerId;
     engagement.list = list._id;
+    engagement.shareToken = list.shareToken;
     await engagement.save();
   } catch (err) {
     console.error('Error saving view list engagement:', err);

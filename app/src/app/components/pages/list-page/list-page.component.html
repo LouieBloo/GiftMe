@@ -25,7 +25,7 @@
     <div class="pb-2">
       <div class="d-flex justify-content-center mt-4 pt-2">
         <app-editable-text default="Tap To Edit Title" [text]="list.name" (saved)="nameEdited($event)"
-          headingLevel="h1" ariaLabel="Wishlist title"
+          headingLevel="h1" ariaLabel="Wishlist title" [required]="true"
           fontSize="2rem" fontColor="#4c4c4c" [editable]="editable" width="360px" #titleTooltip="ngbTooltip"
           ngbTooltip="Tap any part of the list to edit" placement="top" triggers="manual" />
       </div>

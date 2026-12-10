@@ -305,8 +305,8 @@ export function injectSeoIntoHtml(
   const block = `<!-- SEO:START -->\n  ${headTags}\n  <!-- SEO:END -->`;
 
   const updated = SEO_MARKER_RE.test(html)
-    ? html.replace(SEO_MARKER_RE, block)
-    : html.replace('</head>', `  ${block}\n</head>`);
+    ? html.replace(SEO_MARKER_RE, () => block)
+    : html.replace('</head>', () => `  ${block}\n</head>`);
 
   return { html: updated, indexable: route.indexable };
 }

@@ -15,7 +15,8 @@ export async function handler(req) {
   // most recently viewed lists first, one row per list
   const recent = await Engagement.aggregate([
     { $match: { user: new mongoose.Types.ObjectId(String(req.credentials._id)) } },
-    { $group: { _id: '$list', dateCreated: { $max: '$dateCreated' } } },
+    { $sort: { dateCreated: -1 } },
+    { $group: { _id: '$list', dateCreated: { $first: '$dateCreated' }, shareToken: { $first: '$shareToken' } } },
     { $sort: { dateCreated: -1 } },
     { $limit: limit }
   ]);
@@ -38,7 +39,8 @@ export async function handler(req) {
   const response: any[] = [];
   for (const engagement of recent) {
     const list = byId.get(String(engagement._id));
-    if (list) {
+    // a regenerated link revokes old access: only lists still reachable through the token this viewer used
+    if (list && engagement.shareToken && engagement.shareToken === list.shareToken) {
       (list as any).engagement = { dateCreated: engagement.dateCreated };
       response.push(list);
     }

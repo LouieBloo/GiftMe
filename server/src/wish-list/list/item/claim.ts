@@ -1,4 +1,3 @@
-import { check } from 'express-validator';
 import Item from '../../../models/wishlist-item.js';
 import List from '../../../models/wishlist.js';
 import { fail } from '../../../lib/errors.js';
@@ -9,13 +8,11 @@ import { claimedItemView } from './claimed-view.js';
 
 export const validation = [
   mongoId('id', 'Invalid Item Id'),
-  check('force').trim().isBoolean().withMessage('Force is a boolean').optional(),
   text('guestName', 1, 40, 'Name must be 1-40 characters long').optional()
 ];
 
 export async function handler(req) {
   const { id, guestName } = req.validParams;
-  const force = req.validParams.force === 'true' || req.validParams.force === true;
   const claimer = requireClaimer(req);
 
   const item = await Item.findById(id);
@@ -32,13 +29,13 @@ export async function handler(req) {
     throw fail(404, 'Target item not found');
   }
 
-  // Claim atomically so two people clicking at once can't both win. Without `force`
-  // the update only matches while nobody holds the item.
-  const filter: Record<string, unknown> = { _id: id };
-  if (!force) {
-    filter['claimedUser._id'] = { $exists: false };
-    filter['guestClaim.tokenHash'] = { $exists: false };
-  }
+  // Claim atomically so two people clicking at once can't both win: the update only matches
+  // while nobody holds the item (nobody can take over someone else's claim).
+  const filter = {
+    _id: id,
+    'claimedUser._id': { $exists: false },
+    'guestClaim.tokenHash': { $exists: false }
+  };
   const update = claimer.userId
     ? { $set: { 'claimedUser._id': claimer.userId, dateClaimed: new Date() }, $unset: { purchased: '', guestClaim: '' } }
     : {
