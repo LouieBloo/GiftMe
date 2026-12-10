@@ -85,7 +85,10 @@
         "serve": {
           "builder": "@angular/build:dev-server",
           "options": {
-            "buildTarget": "GiftMeClient:build:development"
+            "buildTarget": "GiftMeClient:build:development",
+            "prebundle": {
+              "exclude": ["@giftme/shared"]
+            }
           },
           "configurations": {
             "production": {
