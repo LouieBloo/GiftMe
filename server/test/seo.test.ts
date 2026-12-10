@@ -1,0 +1,120 @@
+import { describe, it, expect, vi, beforeAll, afterAll } from 'vitest';
+import fs from 'node:fs';
+import os from 'node:os';
+import path from 'node:path';
+import request from 'supertest';
+import type { SharedListLookup } from '../src/seo/seo.js';
+
+describe('SEO & AI crawler endpoints and HTML meta injection', () => {
+  const dir = fs.mkdtempSync(path.join(os.tmpdir(), 'giftme-seo-'));
+  let app: any;
+  const sharedLookup = vi.fn<SharedListLookup>(async token => {
+    if (token === 'ValidShareToken123456') {
+      return { name: 'Birthday <Wish> & List', ownerName: 'Alex', itemCount: 3 };
+    }
+    return null;
+  });
+
+  const fixtureHtml = `<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <!-- SEO:START -->
+  <title>Placeholder</title>
+  <!-- SEO:END -->
+</head>
+<body><app-root></app-root></body>
+</html>`;
+
+  beforeAll(async () => {
+    fs.writeFileSync(path.join(dir, 'index.html'), fixtureHtml);
+    process.env.STATIC_DIR = dir;
+    process.env.CLIENT_URL = 'https://www.gimmie.gifts';
+    vi.resetModules();
+    const { createApp } = await import('../app.js');
+    app = createApp({ sharedListLookup: sharedLookup });
+  });
+
+  afterAll(() => {
+    delete process.env.STATIC_DIR;
+    delete process.env.CLIENT_URL;
+    fs.rmSync(dir, { recursive: true, force: true });
+  });
+
+  it('serves robots.txt allowing AI search bots and blocking AI training bots', async () => {
+    const res = await request(app).get('/robots.txt');
+    expect(res.status).toBe(200);
+    expect(res.headers['content-type']).toContain('text/plain');
+    expect(res.text).toContain('User-agent: OAI-SearchBot');
+    expect(res.text).toContain('User-agent: PerplexityBot');
+    expect(res.text).toContain('User-agent: Claude-SearchBot');
+    expect(res.text).toContain('User-agent: GPTBot\nDisallow: /');
+    expect(res.text).toContain('User-agent: Google-Extended\nDisallow: /');
+    expect(res.text).toContain('User-agent: CCBot\nDisallow: /');
+    expect(res.text).toContain('User-agent: Bytespider\nDisallow: /');
+    expect(res.text).toContain('Disallow: /api/');
+    expect(res.text).toContain('Sitemap: https://www.gimmie.gifts/sitemap.xml');
+  });
+
+  it('serves sitemap.xml with only indexable public routes', async () => {
+    const res = await request(app).get('/sitemap.xml');
+    expect(res.status).toBe(200);
+    expect(res.headers['content-type']).toContain('application/xml');
+    expect(res.text).toContain('<loc>https://www.gimmie.gifts/</loc>');
+    expect(res.text).toContain('<loc>https://www.gimmie.gifts/wishlists</loc>');
+    expect(res.text).toContain('<loc>https://www.gimmie.gifts/contact</loc>');
+    expect(res.text).not.toContain('/home');
+    expect(res.text).not.toContain('/l/');
+  });
+
+  it('serves llms.txt and llms-full.txt as markdown', async () => {
+    const shortRes = await request(app).get('/llms.txt');
+    expect(shortRes.status).toBe(200);
+    expect(shortRes.headers['content-type']).toContain('text/markdown');
+    expect(shortRes.text).toContain('# Gimmie Gifts');
+    expect(shortRes.text).toContain('https://www.gimmie.gifts/llms-full.txt');
+
+    const fullRes = await request(app).get('/llms-full.txt');
+    expect(fullRes.status).toBe(200);
+    expect(fullRes.headers['content-type']).toContain('text/markdown');
+    expect(fullRes.text).toContain('## Frequently Asked Questions');
+    expect(fullRes.text).toContain('forever free');
+  });
+
+  it('sets X-Robots-Tag noindex on /api routes', async () => {
+    const res = await request(app).get('/api/');
+    expect(res.status).toBe(200);
+    expect(res.headers['x-robots-tag']).toBe('noindex, nofollow');
+  });
+
+  it('injects canonical, OG tags, and JSON-LD on public routes', async () => {
+    const res = await request(app).get('/');
+    expect(res.status).toBe(200);
+    expect(res.headers['x-robots-tag']).toBeUndefined();
+    expect(res.text).toContain('<link rel="canonical" href="https://www.gimmie.gifts/">');
+    expect(res.text).toContain('<meta name="robots" content="index, follow, max-image-preview:large, max-snippet:-1">');
+    expect(res.text).toContain('<script type="application/ld+json">');
+    expect(res.text).toContain('"@type":"WebApplication"');
+    expect(res.text).toContain('"@type":"FAQPage"');
+  });
+
+  it('marks private routes as noindex and omits canonical and JSON-LD', async () => {
+    const res = await request(app).get('/home');
+    expect(res.status).toBe(200);
+    expect(res.headers['x-robots-tag']).toBe('noindex, nofollow');
+    expect(res.text).toContain('<meta name="robots" content="noindex, nofollow">');
+    expect(res.text).not.toContain('rel="canonical"');
+    expect(res.text).not.toContain('application/ld+json');
+  });
+
+  it('injects safe, escaped OG previews for shared wishlists while keeping them noindex', async () => {
+    const res = await request(app).get('/l/ValidShareToken123456');
+    expect(res.status).toBe(200);
+    expect(sharedLookup).toHaveBeenCalledWith('ValidShareToken123456');
+    expect(res.headers['x-robots-tag']).toBe('noindex, nofollow');
+    expect(res.text).toContain('<meta name="robots" content="noindex, nofollow">');
+    expect(res.text).toContain('Alex&#39;s Birthday &lt;Wish&gt; &amp; List — Gimmie Gifts');
+    expect(res.text).toContain('3 gift ideas');
+    expect(res.text).not.toContain('rel="canonical"');
+  });
+});

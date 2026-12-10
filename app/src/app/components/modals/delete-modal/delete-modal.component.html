@@ -1,0 +1,13 @@
+<ng-template #content let-modal>
+  <div class="modal-header">
+    <app-close class="close pl-0 pb-0 pr-1 pt-2" (callback)="modal.dismiss()" />
+  </div>
+  <div class="modal-body pt-0 mb-1">
+    <h2 class="h5 primaryFontColor text-center mb-0">Are you sure?</h2>
+    <p class="secondaryFontColor text-center">This action cannot be undone</p>
+    <div class="d-flex justify-content-center mt-2">
+      <button class="btn btn-secondary btn-width mr-1" type="button" (click)="modal.dismiss()">Back</button>
+      <button class="btn btn-danger btn-width ml-1" type="button" (click)="confirm()">Delete</button>
+    </div>
+  </div>
+</ng-template>

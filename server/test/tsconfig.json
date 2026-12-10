@@ -1,0 +1,6 @@
+{
+  // Tests lean heavily on loosely-typed mocks, so they are checked without strict mode.
+  "extends": "../tsconfig.json",
+  "compilerOptions": { "strict": false, "types": ["node"] },
+  "include": ["./**/*.ts", "../src/types/*.d.ts"]
+}

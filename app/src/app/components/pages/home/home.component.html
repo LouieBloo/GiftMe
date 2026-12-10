@@ -1,0 +1,23 @@
+<app-find-modal #findModal />
+
+<div class="d-flex justify-content-center align-items-center" id="flex">
+  <div class="w-100">
+    <div class="mt-2">
+      <h1 class="text-center mb-0 mt-2 primaryFontColor">Gimmie Gifts</h1>
+      <p class="h4 text-center mb-2 mb-sm-4 secondaryFontColor">
+        A <span class="themeFontColorMuted">simple</span> gift registry
+      </p>
+    </div>
+    <div id="main" class="row mt-4">
+      <app-picture-with-text class="col-12 col-sm-6 mb-4 mb-sm-0" text="My Lists" icon="format_list_bulleted"
+        route="/wishlists" />
+      @if (auth.isLoggedIn()) {
+        <app-picture-with-text class="col-12 col-sm-6 mb-4 mb-sm-0" text="Claimed Items" icon="shopping_basket"
+          route="/items/claimed" />
+      } @else {
+        <app-picture-with-text class="col-12 col-sm-6" text="Register" icon="login"
+          (callback)="registerButtonClicked()" />
+      }
+    </div>
+  </div>
+</div>

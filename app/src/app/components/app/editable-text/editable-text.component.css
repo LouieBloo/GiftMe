@@ -1,0 +1,30 @@
+.editableText {
+  text-decoration: underline;
+}
+
+.clickable {
+  cursor: pointer;
+  transition: opacity 0.2s;
+}
+
+.clickable:hover {
+  opacity: 0.7;
+}
+
+.clickable:focus-visible {
+  outline: 2px solid #47c5ff;
+  outline-offset: 2px;
+}
+
+textarea {
+  max-width: 100%;
+  resize: none;
+  border: 0;
+  border-bottom: 1px solid #47c5ff;
+  background: transparent;
+}
+
+textarea:focus {
+  outline: none;
+  border-bottom-width: 2px;
+}

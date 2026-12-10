@@ -1,0 +1,32 @@
+<ng-template #content let-modal>
+  <div class="modal-header">
+    <app-close class="close pl-0 pb-0 pr-1 pt-2" (callback)="modal.dismiss()" />
+  </div>
+  <div class="modal-body pt-0 mb-1">
+    <div class="mt-4 mb-4">
+      @if (activeTabId == 'registerTab') {
+        <h2 class="h3 primaryFontColor text-center">Let's get you signed up!</h2>
+        <p class="h5 secondaryFontColor text-center">You need an account to save...</p>
+      } @else {
+        <h2 class="h3 primaryFontColor text-center">Welcome back!</h2>
+        <p class="h5 secondaryFontColor text-center">You look great today</p>
+      }
+    </div>
+
+    <ul ngbNav #nav="ngbNav" [(activeId)]="activeTabId" [destroyOnHide]="true" class="nav-tabs nav-justified">
+      <li ngbNavItem="registerTab">
+        <a ngbNavLink>Register</a>
+        <ng-template ngbNavContent>
+          <app-register (finished)="modal.dismiss()" />
+        </ng-template>
+      </li>
+      <li ngbNavItem="loginTab">
+        <a ngbNavLink>Login</a>
+        <ng-template ngbNavContent>
+          <app-login (finished)="modal.dismiss()" />
+        </ng-template>
+      </li>
+    </ul>
+    <div [ngbNavOutlet]="nav"></div>
+  </div>
+</ng-template>

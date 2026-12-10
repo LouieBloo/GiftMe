@@ -1,0 +1,29 @@
+<ng-template #content let-modal>
+  <div class="modal-header">
+    <app-close class="close pl-0 pb-0 pr-1 pt-2" (callback)="modal.dismiss()" />
+  </div>
+  <div class="modal-body pt-0 mb-2">
+    <h2 class="h5 primaryFontColor text-center">Choose an Icon</h2>
+    <input type="search" class="form-control icon-search mt-2" placeholder="Search icons..." aria-label="Search icons"
+      autocomplete="off" [value]="query" (input)="onSearch($any($event.target).value)" />
+    <div class="icon-grid mt-1" role="group" aria-label="Icon choices">
+      @for (icon of visible; track icon) {
+        <button type="button" class="icon-option primaryFontColor" [class.selected]="icon === item.icon"
+          [attr.aria-pressed]="icon === item.icon"
+          [attr.aria-label]="icon" [title]="icon" (click)="iconClicked(icon)">
+          <i class="material-icons" aria-hidden="true">{{ icon }}</i>
+        </button>
+      }
+    </div>
+    @if (loadingAll && !allIcons.length) {
+      <p class="text-center text-muted mt-3" role="status" aria-live="polite">Loading icons...</p>
+    } @else if (!visible.length) {
+      <p class="text-center text-muted mt-3" role="status" aria-live="polite">No icons match "{{ query }}"</p>
+    }
+    @if (visible.length < filtered.length) {
+      <div class="text-center mt-3">
+        <button type="button" class="btn btn-outline-secondary" (click)="showMore()">Show more</button>
+      </div>
+    }
+  </div>
+</ng-template>

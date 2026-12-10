@@ -1,0 +1,53 @@
+:host {
+  display: block;
+}
+
+.tile {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  width: 100%;
+  max-width: 285px;
+  min-height: 200px;
+  margin: 0 auto;
+  padding: 1.5rem 1rem;
+  background-color: #fff;
+  border: 0;
+  border-radius: 4px;
+  box-shadow: 0 0 5px rgba(0, 0, 0, 0.3);
+  text-decoration: none;
+  cursor: pointer;
+  transition: box-shadow 0.2s, transform 0.2s;
+}
+
+.tile:hover {
+  box-shadow: 0 2px 12px rgba(57, 156, 202, 0.55);
+  transform: translateY(-2px);
+  text-decoration: none;
+}
+
+.tile:active {
+  transform: translateY(0);
+  box-shadow: 0 0 5px rgba(0, 0, 0, 0.3);
+}
+
+.tile:focus-visible {
+  outline: 3px solid #47c5ff;
+  outline-offset: 2px;
+}
+
+.tile-img {
+  max-width: 152px;
+  max-height: 152px;
+  width: 100%;
+}
+
+.tile-text {
+  margin: 0.5rem 0 0;
+  font-size: 1.5rem;
+}
+
+i {
+  font-size: 5.8rem;
+}

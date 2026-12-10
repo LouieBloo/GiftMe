@@ -1,0 +1,27 @@
+<form [formGroup]="formData" (ngSubmit)="onSubmit(formData.getRawValue())" aria-label="Login form">
+  <div class="form-group mb-1">
+    <input formControlName="email" required type="email" class="form-control" placeholder="Email"
+      aria-label="Email address" [attr.aria-invalid]="email.dirty && email.invalid"
+      autocomplete="email">
+    <app-field-error [control]="email" label="Email" [serverError]="error?.email?.msg" />
+  </div>
+  @if (showingPassword) {
+    <div class="form-group">
+      <input formControlName="password" required type="password" class="form-control" placeholder="Password"
+        aria-label="Password" [attr.aria-invalid]="password.dirty && password.invalid"
+        autocomplete="current-password">
+      <app-field-error [control]="password" label="Password" [serverError]="error?.password?.msg" />
+    </div>
+    <div class="form-group">
+      <button type="button" class="link-button" (click)="resetPasswordClicked()">Forgot Password?</button>
+    </div>
+  }
+  <div class="d-flex justify-content-center">
+    <button id="submit" [disabled]="!canSubmit" type="submit" class="btn btn-themeMutedBackground">
+      {{ submitButtonText }}
+    </button>
+  </div>
+  @if (successMessage) {
+    <div class="alert alert-success mt-3" role="status">{{ successMessage }}</div>
+  }
+</form>

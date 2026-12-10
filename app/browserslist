@@ -1,0 +1,8 @@
+# Used by the build system to adjust CSS and JS output. Keep this to what Angular supports
+# (see https://angular.dev/reference/versions#browser-support).
+last 2 Chrome versions
+last 2 Edge versions
+last 2 Firefox versions
+Firefox ESR
+last 2 Safari versions
+last 2 iOS versions

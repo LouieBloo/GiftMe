@@ -2,28 +2,26 @@
   "name": "giftme",
   "version": "0.0.0",
   "private": true,
+  "workspaces": [
+    "shared",
+    "server",
+    "app"
+  ],
   "scripts": {
-    "start": "node ./bin/www"
+    "dev": "concurrently -k -n server,app -c blue,magenta \"npm:dev:server\" \"npm:dev:app\"",
+    "dev:server": "npm run dev -w server",
+    "dev:app": "npm start -w app",
+    "build": "npm run build -w app && npm run build -w server",
+    "test": "npm test -w server && npm test -w app",
+    "test:server": "npm test -w server",
+    "test:app": "npm test -w app",
+    "lint": "npm run lint -w server",
+    "typecheck": "npm run typecheck -w shared && npm run typecheck -w server && npx -w app tsc -p tsconfig.app.json --noEmit"
   },
-  "dependencies": {
-    "@sendgrid/mail": "^7.4.0",
-    "bee-queue": "^1.3.1",
-    "cookie-parser": "~1.4.4",
-    "cors": "^2.8.5",
-    "crypto": "^1.0.1",
-    "crypto-random-string": "^3.3.0",
-    "debug": "~2.6.9",
-    "express": "~4.16.1",
-    "express-jwt": "^6.0.0",
-    "express-validator": "^6.3.0",
-    "http-errors": "~1.6.3",
-    "jsonwebtoken": "^8.5.1",
-    "moment": "^2.29.1",
-    "mongoose": "^5.7.13",
-    "morgan": "~1.9.1",
-    "passport": "^0.4.0",
-    "passport-local": "^1.0.0",
-    "redis": "^3.0.2",
-    "swagger-ui-express": "^4.1.2"
+  "engines": {
+    "node": ">=26.15.0"
+  },
+  "devDependencies": {
+    "concurrently": "^10.1.0"
   }
 }

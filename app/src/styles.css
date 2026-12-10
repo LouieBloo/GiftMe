@@ -1,0 +1,220 @@
+@import url('https://stackpath.bootstrapcdn.com/bootstrap/4.4.1/css/bootstrap.min.css');
+@import url('https://cdnjs.cloudflare.com/ajax/libs/animate.css/3.7.2/animate.min.css');
+
+/****** Main theme ******/
+:root {
+    --gg-blue: #47c5ff;
+    --gg-blue-muted: #399cca;
+    --gg-blue-muted-dark: #2e82a9;
+    --gg-blue-bold: #0095ff;
+    --gg-text: #4c4c4c;
+    --gg-text-muted: #ababab;
+    --gg-danger: #df2d2d;
+    --gg-danger-dark: #b52323;
+    --gg-tint: #f1f9fd;
+    --gg-focus-ring: 0 0 0 0.2rem rgba(71, 197, 255, 0.45);
+}
+
+html, body { height: 100%; }
+body { margin: 0; font-family: Roboto, "Helvetica Neue", sans-serif; }
+
+/*** Fonts ***/
+.primaryFontColor { color: var(--gg-text); }
+.secondaryFontColor { color: var(--gg-text-muted); }
+.themeFontColorMuted { color: var(--gg-blue-muted); }
+.themeFontColorBold { color: var(--gg-blue-bold); }
+.backgroundColorBold { background-color: var(--gg-blue-bold); }
+.purpleColor { color: rgb(255 88 242); }
+.greenColor { color: green; }
+.bold { font-weight: 500; }
+i { vertical-align: middle; }
+
+a:hover { color: var(--gg-blue-bold); }
+
+/*** Buttons ***/
+.btn {
+    border: 1px solid var(--gg-text-muted);
+    color: var(--gg-text);
+    transition: color 0.2s, background-color 0.2s, border-color 0.2s, box-shadow 0.2s;
+}
+.btn:hover {
+    color: var(--gg-text);
+    background-color: var(--gg-tint);
+}
+.btn:focus { box-shadow: none; }
+.btn:focus-visible { box-shadow: var(--gg-focus-ring); }
+.btn:disabled,
+.btn.disabled {
+    opacity: 0.5;
+    cursor: not-allowed;
+}
+
+.btn-success {
+    border-color: var(--gg-blue);
+    color: #fff;
+    background-color: var(--gg-blue);
+}
+.btn-success:hover,
+.btn-success:active,
+.btn-success:not(:disabled):not(.disabled):active {
+    color: #fff;
+    border-color: #2fb4f0;
+    background-color: #2fb4f0;
+}
+
+.btn-danger {
+    border-color: var(--gg-danger);
+    color: #fff;
+    background-color: var(--gg-danger);
+}
+.btn-danger:hover,
+.btn-danger:active,
+.btn-danger:not(:disabled):not(.disabled):active {
+    color: #fff;
+    border-color: var(--gg-danger-dark);
+    background-color: var(--gg-danger-dark);
+}
+
+.btn-secondary {
+    border-color: var(--gg-text-muted);
+    color: var(--gg-text);
+    background-color: #fff;
+}
+.btn-secondary:hover,
+.btn-secondary:active,
+.btn-secondary:not(:disabled):not(.disabled):active {
+    color: var(--gg-text);
+    border-color: var(--gg-text-muted);
+    background-color: #e9ecef;
+}
+
+.btn-themeMuted {
+    border-color: var(--gg-blue-muted);
+    color: var(--gg-blue-muted);
+    background-color: transparent;
+}
+.btn-themeMuted:hover,
+.btn-themeMuted:active {
+    color: #fff;
+    border-color: var(--gg-blue-muted);
+    background-color: var(--gg-blue-muted);
+}
+
+.btn-themeMutedBackground {
+    border-color: var(--gg-blue-muted);
+    color: #fff;
+    background-color: var(--gg-blue-muted);
+}
+.btn-themeMutedBackground:hover,
+.btn-themeMutedBackground:active {
+    color: #fff;
+    border-color: var(--gg-blue-muted-dark);
+    background-color: var(--gg-blue-muted-dark);
+}
+
+/* Text-only button used for inline actions such as "Forgot Password?" */
+.link-button {
+    padding: 0;
+    color: var(--gg-blue-bold);
+    background: none;
+    border: 0;
+    cursor: pointer;
+    transition: color 0.2s;
+}
+.link-button:hover { color: var(--gg-blue-muted-dark); text-decoration: underline; }
+.link-button:focus-visible { outline: 2px solid var(--gg-blue); outline-offset: 2px; }
+
+/*** Forms ***/
+.form-control:focus,
+input[type="text"]:focus {
+    border-color: var(--gg-blue);
+    box-shadow: var(--gg-focus-ring);
+    outline: none;
+}
+.alert {
+    margin: 0.25rem 0 0;
+    padding: 0.4rem 0.75rem;
+    font-size: 0.9rem;
+}
+
+/*** Tabs ***/
+.nav-tabs { margin-bottom: 0; }
+.nav-tabs .nav-link {
+    font-size: 18px;
+    color: var(--gg-text-muted);
+    cursor: pointer;
+    transition: color 0.2s, background-color 0.2s;
+}
+.nav-tabs .nav-link:hover { color: var(--gg-blue-muted); background-color: var(--gg-tint); }
+.nav-tabs .nav-link.active { color: var(--gg-text); }
+.tab-content {
+    border-left: 1px solid #ddd;
+    border-right: 1px solid #ddd;
+    border-bottom: 1px solid #ddd;
+    padding: 10px;
+}
+
+/*** Modal ***/
+.modal-header { border: 0; }
+.btn-width { width: 120px; }
+.modal-backdrop {
+    animation-name: fadeInHalf;
+    animation-duration: 0.4s;
+}
+.modal {
+    /* ng-bootstrap 21 sets the backdrop to z-index 1055 (Bootstrap 5 value),
+       but Bootstrap 4's .modal is 1050, which left the backdrop on top. */
+    z-index: 1060 !important;
+    animation-name: fadeIn;
+    animation-duration: 0.35s;
+}
+.welcomeModalWindowClass .modal-dialog { max-width: 400px; }
+@keyframes fadeInHalf {
+    0%   { opacity: 0; }
+    100% { opacity: 0.5; }
+}
+@keyframes fadeIn {
+    0%   { opacity: 0; }
+    100% { opacity: 1; }
+}
+
+/*** Layout ***/
+notifier-container ul { margin-bottom: 0; }
+
+/* Material drawer defaults to a gray background */
+.mat-drawer-container { background-color: #fff; }
+
+/* Routed pages are inserted as siblings of the router outlet; fade each one in on navigation. */
+router-outlet + * {
+    display: block;
+    animation: page-fade-in 0.4s;
+}
+@keyframes page-fade-in {
+    from { opacity: 0; }
+    to { opacity: 1; }
+}
+
+@media (prefers-reduced-motion: reduce) {
+    router-outlet + * { animation: none; }
+    .modal, .modal-backdrop { animation: none; }
+}
+
+/*** Accessibility ***/
+.skip-link {
+    position: absolute;
+    left: -9999px;
+    top: 0;
+    z-index: 2000;
+    padding: 0.75rem 1.25rem;
+    background: var(--gg-blue-bold);
+    color: #fff;
+    font-weight: 500;
+    text-decoration: none;
+}
+.skip-link:focus {
+    left: 0.5rem;
+    top: 0.5rem;
+    color: #fff;
+    outline: 3px solid #fff;
+    box-shadow: 0 2px 8px rgba(0, 0, 0, 0.25);
+}

@@ -1,0 +1,27 @@
+<form [formGroup]="formData" (ngSubmit)="onSubmit(formData.getRawValue())" aria-label="Registration form">
+  <div class="form-group mb-1">
+    <input formControlName="name" required type="text" class="form-control" placeholder="Name"
+      aria-label="Your name" [attr.aria-invalid]="name.dirty && name.invalid"
+      autocomplete="name">
+    <app-field-error [control]="name" label="Name" [serverError]="error?.name?.msg" />
+  </div>
+  <div class="form-group mb-1">
+    <input formControlName="email" required type="email" class="form-control" placeholder="Email"
+      aria-label="Email address" aria-describedby="register-email-hint"
+      [attr.aria-invalid]="email.dirty && email.invalid"
+      autocomplete="email">
+    <small id="register-email-hint" class="secondaryFontColor">No email verification required</small>
+    <app-field-error [control]="email" label="Email" [serverError]="error?.email?.msg" />
+  </div>
+  <div class="form-group">
+    <input formControlName="password" required type="password" class="form-control" placeholder="Password"
+      aria-label="Password" [attr.aria-invalid]="password.dirty && password.invalid"
+      autocomplete="new-password">
+    <app-field-error [control]="password" label="Password" [serverError]="error?.password?.msg" />
+  </div>
+  <div class="d-flex justify-content-center">
+    <button id="submitButton" [disabled]="formData.invalid" type="submit" class="btn btn-themeMutedBackground">
+      Register
+    </button>
+  </div>
+</form>

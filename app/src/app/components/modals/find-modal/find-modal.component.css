@@ -1,0 +1,12 @@
+#searchBox {
+  width: 250px;
+  font-size: 1.25rem;
+}
+
+.search-button {
+  width: 100%;
+}
+
+.search-button i {
+  font-size: 1.5rem;
+}

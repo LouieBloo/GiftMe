@@ -1,0 +1,15 @@
+<a class="skip-link" href="#main-content">Skip to main content</a>
+<mat-sidenav-container fullscreen>
+  <mat-sidenav-content class="container-fluid">
+    <header id="menuButtonCol">
+      <app-profile-display [sidenav]="sidenav" />
+    </header>
+    <main id="main-content" tabindex="-1">
+      <router-outlet />
+    </main>
+  </mat-sidenav-content>
+  <mat-sidenav #sidenav fixedInViewport position="end" mode="over" autoFocus="false" aria-label="Site navigation"
+    (click)="sidenav.close()">
+    <app-menu />
+  </mat-sidenav>
+</mat-sidenav-container>

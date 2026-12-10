@@ -1,0 +1,66 @@
+@if (editing) {
+  <textarea #input appAutofocus rows="1" class="editableText" [(ngModel)]="text"
+    [attr.aria-label]="effectiveAriaLabel"
+    [ngStyle]="{ 'font-size': fontSize, 'color': fontColor, 'width': width, 'text-align': textAlign }"
+    (blur)="finishEditing()" (keydown.enter)="$event.preventDefault(); finishEditing()"
+    (keydown.escape)="finishEditing()"></textarea>
+} @else {
+  @switch (headingLevel) {
+    @case ('h1') {
+      <h1 class="mb-0" [class.editableText]="editable" [class.clickable]="editable"
+        [ngStyle]="{ 'font-size': fontSize, 'color': fontColor, 'text-align': textAlign }"
+        [attr.tabindex]="editable ? 0 : null" [attr.role]="editable ? 'button' : null"
+        [attr.aria-label]="editable ? effectiveAriaLabel : null"
+        (click)="startEditing()" (keydown.enter)="startEditing()"
+        (keydown.space)="onSpaceKey($event)">
+        @if (text) {
+          @if (hyphen) { <span>- </span> }{{ text }}
+        } @else if (editable) {
+          <span>{{ defaultText }}</span>
+        }
+      </h1>
+    }
+    @case ('h2') {
+      <h2 class="mb-0" [class.editableText]="editable" [class.clickable]="editable"
+        [ngStyle]="{ 'font-size': fontSize, 'color': fontColor, 'text-align': textAlign }"
+        [attr.tabindex]="editable ? 0 : null" [attr.role]="editable ? 'button' : null"
+        [attr.aria-label]="editable ? effectiveAriaLabel : null"
+        (click)="startEditing()" (keydown.enter)="startEditing()"
+        (keydown.space)="onSpaceKey($event)">
+        @if (text) {
+          @if (hyphen) { <span>- </span> }{{ text }}
+        } @else if (editable) {
+          <span>{{ defaultText }}</span>
+        }
+      </h2>
+    }
+    @case ('h3') {
+      <h3 class="mb-0" [class.editableText]="editable" [class.clickable]="editable"
+        [ngStyle]="{ 'font-size': fontSize, 'color': fontColor, 'text-align': textAlign }"
+        [attr.tabindex]="editable ? 0 : null" [attr.role]="editable ? 'button' : null"
+        [attr.aria-label]="editable ? effectiveAriaLabel : null"
+        (click)="startEditing()" (keydown.enter)="startEditing()"
+        (keydown.space)="onSpaceKey($event)">
+        @if (text) {
+          @if (hyphen) { <span>- </span> }{{ text }}
+        } @else if (editable) {
+          <span>{{ defaultText }}</span>
+        }
+      </h3>
+    }
+    @default {
+      <p class="mb-0" [class.editableText]="editable" [class.clickable]="editable"
+        [ngStyle]="{ 'font-size': fontSize, 'color': fontColor, 'text-align': textAlign }"
+        [attr.tabindex]="editable ? 0 : null" [attr.role]="editable ? 'button' : null"
+        [attr.aria-label]="editable ? effectiveAriaLabel : null"
+        (click)="startEditing()" (keydown.enter)="startEditing()"
+        (keydown.space)="onSpaceKey($event)">
+        @if (text) {
+          @if (hyphen) { <span>- </span> }{{ text }}
+        } @else if (editable) {
+          <span>{{ defaultText }}</span>
+        }
+      </p>
+    }
+  }
+}

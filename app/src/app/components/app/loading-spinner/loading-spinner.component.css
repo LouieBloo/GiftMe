@@ -1,0 +1,28 @@
+.spinner {
+  margin: 100px auto 0;
+  width: 150px;
+  text-align: center;
+}
+
+.dot {
+  width: 18px;
+  height: 18px;
+  margin: 0 0.5rem;
+  border-radius: 100%;
+  display: inline-block;
+  animation: sk-bouncedelay 1.4s infinite ease-in-out both;
+}
+
+.bounce1 { animation-delay: -0.32s; }
+.bounce2 { animation-delay: -0.16s; }
+.blueColor { background-color: #47c5ff; }
+.pinkColor { background-color: rgb(253, 152, 245); }
+
+@keyframes sk-bouncedelay {
+  0%, 80%, 100% { transform: scale(0); }
+  40% { transform: scale(1); }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .dot { animation-duration: 3s; }
+}

@@ -1,0 +1,19 @@
+<ng-template #content let-modal>
+  <div class="modal-header">
+    <app-close class="close pl-0 pb-0 pr-1 pt-2" (callback)="modal.dismiss()" />
+  </div>
+  <div class="modal-body pt-1">
+    <h2 class="h5 primaryFontColor text-center">Find a List</h2>
+    <p class="h6 secondaryFontColor text-center mt-1">Paste the link your friend shared</p>
+    @if (findError) {
+      <p class="h6 text-center text-danger mt-2" role="alert">{{ findError }}</p>
+    }
+    <form class="d-flex flex-column align-items-center mt-2" (ngSubmit)="searchForList()">
+      <input [(ngModel)]="listId" name="listId" id="searchBox" type="text" placeholder="Paste List Link"
+        aria-label="Paste shared list link" class="text-center" maxlength="200" ngbAutofocus>
+      <button type="submit" class="btn btn-themeMuted bold search-button mt-2" [disabled]="!listId.trim()">
+        <i class="material-icons" aria-hidden="true">search</i> Search
+      </button>
+    </form>
+  </div>
+</ng-template>

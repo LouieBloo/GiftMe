@@ -1,0 +1,31 @@
+<div class="mt-2">
+  <h1 class="text-center primaryFontColor">My Lists</h1>
+  <p class="h5 text-center secondaryFontColor">Create and delete your lists</p>
+</div>
+
+@if (editable) {
+  <div class="mt-4 mb-4 d-flex justify-content-center">
+    <button type="button" class="btn create-button d-flex justify-content-center align-items-center"
+      (click)="createList()">
+      <i class="material-icons mr-2" aria-hidden="true">add_circle_outline</i>
+      <span class="themeFontColorMuted">Create List</span>
+    </button>
+  </div>
+}
+
+@if (loading) {
+  <div class="d-flex justify-content-center">
+    <app-loading-spinner />
+  </div>
+} @else {
+  <div class="list-row mt-2 mt-sm-4 mb-4">
+    <div class="card-columns">
+      @for (list of allLists; track list._id) {
+        <app-list-overview-item [editable]="editable" [list]="list" (deleted)="listDeleted($event)" />
+      }
+    </div>
+    @if (!allLists.length) {
+      <p class="h5 text-center primaryFontColor mt-4" role="status">- no lists yet -</p>
+    }
+  </div>
+}

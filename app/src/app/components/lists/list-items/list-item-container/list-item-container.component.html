@@ -1,0 +1,19 @@
+@if (editable) {
+  <div class="d-flex justify-content-center mt-2 mb-2">
+    <button type="button" class="btn create-button d-flex justify-content-center align-items-center"
+      (click)="createItem()">
+      <i class="material-icons mr-2" aria-hidden="true">add_circle_outline</i>
+      <span class="primaryFontColor">Create Item</span>
+    </button>
+  </div>
+  <hr>
+}
+
+<div class="item-column mb-4">
+  @for (item of list.items; track item) {
+    <div class="mb-3">
+      <app-list-item-single [item]="item" [editable]="editable" (deleted)="itemDeleted(item)" />
+    </div>
+    <hr>
+  }
+</div>

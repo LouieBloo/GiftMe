@@ -1,0 +1,5 @@
+.logout {
+  --mat-list-list-item-label-text-color: #df2d2d;
+  --mat-list-list-item-leading-icon-color: #df2d2d;
+  cursor: pointer;
+}

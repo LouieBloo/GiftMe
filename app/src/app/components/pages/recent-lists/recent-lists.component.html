@@ -1,0 +1,22 @@
+<div class="mt-2">
+  <h1 class="text-center primaryFontColor">Recent Lists</h1>
+  <p class="h5 text-center secondaryFontColor">
+    You have <span class="themeFontColorMuted">visited</span> these lists recently
+  </p>
+</div>
+
+@if (loading) {
+  <div class="d-flex justify-content-center">
+    <app-loading-spinner />
+  </div>
+} @else {
+  <div class="list-row row mt-3">
+    @for (list of recentLists; track list._id) {
+      <div class="col-12 col-sm-4 mb-sm-4">
+        <app-list-overview-item [editable]="false" [list]="list" />
+      </div>
+    } @empty {
+      <p class="h5 col-12 text-center primaryFontColor mt-4" role="status">- none yet -</p>
+    }
+  </div>
+}

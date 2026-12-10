@@ -1,0 +1,20 @@
+<div class="d-flex flex-column align-items-center justify-content-center h-100" id="main">
+  <img class="oversize pl-4 pr-4" alt="Gimmie Gifts - Free Gift Registry" title="Gimmie Gifts - Free Gift Registry"
+    src="./assets/img/branding/gimmie-gifts-gift-registry.png" width="1018" height="380" fetchpriority="high"
+    decoding="async">
+  <h1 class="pt-4 text-center h4">The Forever Free Gift Registry</h1>
+  <ul class="primaryFontColor gimmieList mt-4" aria-label="Key features">
+    @for (feature of features; track feature.icon) {
+      <li class="d-flex flex-row align-items-center">
+        <i class="material-icons icon" aria-hidden="true">{{ feature.icon }}</i>
+        <span class="listText pl-3">{{ feature.text }}</span>
+      </li>
+    }
+  </ul>
+  <div class="flex-grow-1 d-flex flex-column align-items-end justify-content-end mt-2 w-100">
+    <section class="d-flex flex-column align-items-center backgroundColorBold w-100 p-4" aria-labelledby="alwaysFreeText">
+      <h2 class="text-center m-0 p-3" id="alwaysFreeText">Always Free</h2>
+      <a routerLink="/wishlists" class="btn bigButton" aria-label="Get started creating a free wishlist">Let's go</a>
+    </section>
+  </div>
+</div>
