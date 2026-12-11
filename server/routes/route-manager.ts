@@ -1,6 +1,7 @@
 import type { Request, Response, RequestHandler } from 'express';
 import { validationResult, matchedData } from 'express-validator';
 import { ApiError } from '../src/lib/errors.js';
+import { logError } from '../src/lib/logger.js';
 
 /**
  * Wraps a { validation, handler } module into express middleware:
@@ -45,7 +46,7 @@ export default function routeManager(route: Route): RequestHandler[] {
         if (error instanceof ApiError) {
           return res.status(error.status).json(errorBody(error));
         }
-        console.error(error);
+        logError('route', error, { req, status: 500 });
         return res.status(500).json({ error: { message: 'Internal server error' }, status: 500 });
       }
     }

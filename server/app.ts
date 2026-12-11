@@ -16,6 +16,7 @@ import {
   lookupSharedListPreview,
   type SharedListLookup
 } from './src/seo/seo.js';
+import { logError } from './src/lib/logger.js';
 
 export interface CreateAppOptions {
   sharedListLookup?: SharedListLookup;
@@ -103,9 +104,9 @@ export function createApp(options: CreateAppOptions = {}) {
   });
 
   // express identifies error handlers by their 4 arguments
-  app.use((err: any, _req: Request, res: Response, _next: NextFunction) => {
+  app.use((err: any, req: Request, res: Response, _next: NextFunction) => {
     const status = err.status || err.statusCode || 500;
-    if (status >= 500) console.error(err);
+    if (status >= 500) logError('http', err, { req, status });
     res.status(status).json({
       error: status >= 500
         ? { message: 'Internal server error' }

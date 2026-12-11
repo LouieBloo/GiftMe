@@ -2,6 +2,7 @@ import { check } from 'express-validator';
 import User from '../models/user.js';
 import { dummyVerify } from '../lib/passwords.js';
 import { fail } from '../lib/errors.js';
+import { logError } from '../lib/logger.js';
 
 export const validation = [
   check('password').isString().withMessage('Password required'),
@@ -33,7 +34,7 @@ export async function handler(req) {
       await user.setPassword(password);
       await user.save();
     } catch (err) {
-      console.error('Could not upgrade password hash:', err);
+      logError('auth', err, { req, context: { action: 'password-hash-upgrade' } });
     }
   }
 

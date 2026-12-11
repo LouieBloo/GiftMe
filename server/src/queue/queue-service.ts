@@ -6,6 +6,7 @@ import List from '../models/wishlist.js';
 import Notification from '../models/notification.js';
 import { parseNotifications } from '../notifications/notification-parser.js';
 import { sendListChangedEmail } from '../notifications/notification-email-service.js';
+import { logError } from '../lib/logger.js';
 
 /** How long after the last change to a list its subscribers are emailed. */
 export const DELAY_MS = 20 * 60 * 1000;
@@ -25,7 +26,7 @@ const connection = () => {
     password: mainConfig.redis.password,
     maxRetriesPerRequest: null // required by BullMQ workers
   });
-  client.on('error', (err) => console.error('Redis error:', err.message));
+  client.on('error', (err) => logError('queue', err, { context: { component: 'redis' } }));
   clients.push(client);
   return client;
 };
@@ -36,7 +37,7 @@ function getQueue() {
       connection: connection(),
       defaultJobOptions: { removeOnComplete: true, removeOnFail: true }
     });
-    queue.on('error', (err) => console.error('Notification queue error:', err));
+    queue.on('error', (err) => logError('queue', err, { context: { component: 'queue' } }));
   }
   return queue;
 }
@@ -82,8 +83,8 @@ export async function processJob(job: { data: { listId: unknown } }) {
 export function startWorker() {
   if (!mainConfig.sendingNotifications || worker) return;
   worker = new Worker(queueName(), processJob, { connection: connection() });
-  worker.on('failed', (job, err) => console.error(`Notification job ${job?.id} failed:`, err));
-  worker.on('error', (err) => console.error('Notification worker error:', err));
+  worker.on('failed', (job, err) => logError('queue', err, { context: { component: 'job', jobId: job?.id } }));
+  worker.on('error', (err) => logError('queue', err, { context: { component: 'worker' } }));
 }
 
 export async function closeQueue() {
