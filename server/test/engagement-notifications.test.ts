@@ -31,11 +31,11 @@ describe('GET /engagement/list', () => {
   it('keeps engagement (recency) order and drops deleted lists', async () => {
     const [a, b, gone] = [oid(), oid(), oid()];
     vi.spyOn(Engagement, 'aggregate').mockResolvedValue([
-      { _id: b, dateCreated: '2024-02-01T00:00:00.000Z' },
-      { _id: gone, dateCreated: '2024-01-15T00:00:00.000Z' },
-      { _id: a, dateCreated: '2024-01-01T00:00:00.000Z' }
+      { _id: b, shareToken: 'tb', dateCreated: '2024-02-01T00:00:00.000Z' },
+      { _id: gone, shareToken: 'tg', dateCreated: '2024-01-15T00:00:00.000Z' },
+      { _id: a, shareToken: 'ta', dateCreated: '2024-01-01T00:00:00.000Z' }
     ]);
-    vi.spyOn(List, 'find').mockReturnValue(fakeQuery([{ _id: a, name: 'A' }, { _id: b, name: 'B' }]));
+    vi.spyOn(List, 'find').mockReturnValue(fakeQuery([{ _id: a, name: 'A', shareToken: 'ta' }, { _id: b, name: 'B', shareToken: 'tb' }]));
     const res = await request(app).get('/api/engagement/list').query({ limit: 5 }).set(bearer());
     expect(res.body.map(l => l.name)).toEqual(['B', 'A']);
     expect(res.body[0].engagement.dateCreated).toBe('2024-02-01T00:00:00.000Z');
@@ -56,6 +56,19 @@ describe('GET /engagement/list', () => {
     const pipeline = agg.mock.calls[0][0];
     expect(String(pipeline[0].$match.user)).toBe(uid);
     expect(pipeline.at(-1)).toEqual({ $limit: 7 });
+  });
+});
+
+describe('GET /engagement/list token revocation', () => {
+  it('drops lists whose share link was regenerated (or unknown) since the viewer opened them', async () => {
+    const [a, b] = [oid(), oid()];
+    vi.spyOn(Engagement, 'aggregate').mockResolvedValue([
+      { _id: a, shareToken: 'old', dateCreated: '2024-02-01T00:00:00.000Z' },
+      { _id: b, dateCreated: '2024-01-01T00:00:00.000Z' }
+    ]);
+    vi.spyOn(List, 'find').mockReturnValue(fakeQuery([{ _id: a, name: 'A', shareToken: 'new' }, { _id: b, name: 'B', shareToken: 'x' }]));
+    const res = await request(app).get('/api/engagement/list').set(bearer());
+    expect(res.body).toEqual([]);
   });
 });
 

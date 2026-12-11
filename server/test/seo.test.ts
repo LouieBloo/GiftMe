@@ -118,3 +118,13 @@ describe('SEO & AI crawler endpoints and HTML meta injection', () => {
     expect(res.text).not.toContain('rel="canonical"');
   });
 });
+
+describe('injectSeoIntoHtml with $ in list names', () => {
+  it('does not expand replacement patterns', async () => {
+    const { injectSeoIntoHtml } = await import('../src/seo/seo.js');
+    const html = '<html><head><!-- SEO:START -->old<!-- SEO:END --></head><body>B</body></html>';
+    const out = injectSeoIntoHtml(html, '/l/abc', 'https://x.com', { name: "Mom's $' $& list", itemCount: 1 }).html;
+    expect(out.match(/SEO:START/g)).toHaveLength(1);
+    expect(out).toContain("$&#39; $&amp; list");
+  });
+});

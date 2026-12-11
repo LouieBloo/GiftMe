@@ -11,6 +11,19 @@ try {
 }
 
 const { connect, disconnect } = await import('../src/database/main-database.js');
+const { logError, flushLogs } = await import('../src/lib/logger.js');
+
+// Registered before anything async starts. An unhandled rejection is not handled separately: Node turns it into an
+// uncaught exception (keeping its default crash behaviour), which lands here with origin 'unhandledRejection'.
+let crashing = false;
+process.on('uncaughtException', async (err, origin) => {
+  if (crashing) return;
+  crashing = true;
+  logError('process', err, { context: { origin } });
+  // give the log write a moment to land, then exit as Node would have
+  await Promise.race([flushLogs(), new Promise(resolve => setTimeout(resolve, 2000))]);
+  process.exit(1);
+});
 const { startWorker, closeQueue } = await import('../src/queue/queue-service.js');
 const { default: app } = await import('../app.js');
 
@@ -38,8 +51,14 @@ async function shutdown(signal: string) {
   if (shuttingDown) return;
   shuttingDown = true;
   console.log(`${signal} received, shutting down`);
-  server.close();
-  await Promise.allSettled([closeQueue(), disconnect()]);
+  // stop accepting requests and wait (bounded) for in-flight ones, so their errors are logged before we flush
+  await Promise.race([
+    new Promise<void>(resolve => { server.close(() => resolve()); server.closeIdleConnections(); }),
+    new Promise(resolve => setTimeout(resolve, 10_000))
+  ]);
+  await Promise.allSettled([closeQueue()]);
+  await Promise.allSettled([flushLogs()]);
+  await Promise.allSettled([disconnect()]);
   process.exit(0);
 }
 process.on('SIGINT', () => shutdown('SIGINT'));

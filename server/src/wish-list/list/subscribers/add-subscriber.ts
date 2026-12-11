@@ -3,6 +3,7 @@ import List from '../../../models/wishlist.js';
 import { fail } from '../../../lib/errors.js';
 import { mongoId } from '../../../lib/validators.js';
 import { subscriptionState } from './respond.js';
+import { logError } from '../../../lib/logger.js';
 
 export const validation = [mongoId('id', 'Id must be a valid id')];
 
@@ -26,7 +27,7 @@ export async function subscribeFromItemId(itemId, userId) {
     list.addSubscriber(userId);
     await list.save();
   } catch (err) {
-    console.error('error subscribeFromItem:', err);
+    logError('subscription', err, { context: { action: 'subscribeFromItem', itemId: String(itemId) } });
   }
 }
 

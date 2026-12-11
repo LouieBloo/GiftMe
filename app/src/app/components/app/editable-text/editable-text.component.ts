@@ -22,12 +22,15 @@ export class EditableTextComponent {
   @Input() textAlign = 'center';
   @Input() text: string;
   @Input() ariaLabel?: string;
+  /** A required field can't be emptied: blanking it restores the previous text instead of saving. */
+  @Input() required = false;
   @Input() headingLevel: 'h1' | 'h2' | 'h3' | 'p' = 'p';
 
   readonly saved = output<string>();
 
   @ViewChild('input') textEl: ElementRef<HTMLTextAreaElement>;
   editing = false;
+  private original: string;
 
   get effectiveAriaLabel(): string {
     return this.ariaLabel || this.defaultText || 'Editable text';
@@ -36,7 +39,23 @@ export class EditableTextComponent {
   startEditing() {
     if (!this.editable) { return; }
     this.editing = true;
-    setTimeout(() => this.textEl?.nativeElement.select());
+    this.original = this.text;
+    setTimeout(() => {
+      const el = this.textEl?.nativeElement;
+      if (!el) { return; }
+      el.select();
+      this.autoGrow();
+      // Keep the field visible once the mobile keyboard opens.
+      el.scrollIntoView?.({ block: 'center', behavior: 'smooth' });
+    });
+  }
+
+  /** Resizes the textarea to fit its content so wrapped lines are never hidden behind an inner scroll. */
+  autoGrow() {
+    const el = this.textEl?.nativeElement;
+    if (!el) { return; }
+    el.style.height = 'auto';
+    el.style.height = `${el.scrollHeight}px`;
   }
 
   onSpaceKey(event: Event) {
@@ -49,6 +68,10 @@ export class EditableTextComponent {
     // Enter and the resulting blur both land here; only report once.
     if (!this.editing) { return; }
     this.editing = false;
+    if (this.required && !this.text?.trim()) {
+      this.text = this.original;
+      return;
+    }
     this.saved.emit(this.text);
   }
 }

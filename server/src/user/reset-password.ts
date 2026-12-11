@@ -1,5 +1,6 @@
 import { check } from 'express-validator';
 import User from '../models/user.js';
+import { logError } from '../lib/logger.js';
 
 export const validation = [
   check('email').isString().bail().trim().isEmail().normalizeEmail().withMessage('Not a valid email.')
@@ -18,7 +19,7 @@ export async function handler(req) {
     try {
       await user.sendResetPasswordEmail(token);
     } catch (err) {
-      console.error('Failed to send reset password email:', err);
+      logError('email', err, { req, context: { action: 'reset-password' } });
     }
   }
 

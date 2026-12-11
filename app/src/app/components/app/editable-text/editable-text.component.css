@@ -19,6 +19,9 @@
 textarea {
   max-width: 100%;
   resize: none;
+  overflow: hidden;
+  display: block;
+  field-sizing: content;
   border: 0;
   border-bottom: 1px solid #47c5ff;
   background: transparent;

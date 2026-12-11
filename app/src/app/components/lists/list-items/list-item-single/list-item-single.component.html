@@ -23,7 +23,7 @@
       <!-- Name, description and link -->
       <div class="col-8 pr-0 d-flex flex-column justify-content-center mt-sm-2">
         <app-editable-text default="Tap To Edit Name" [text]="item.name" (saved)="nameEdited($event)"
-          headingLevel="h2" ariaLabel="Item name"
+          headingLevel="h2" ariaLabel="Item name" [required]="true"
           fontSize="1.3rem" fontColor="#4c4c4c" [editable]="editable" width="250px" textAlign="left" />
         @if (editable || item.description) {
           <app-editable-text default="Tap To Edit Description" [text]="item.description"

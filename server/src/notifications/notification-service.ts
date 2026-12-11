@@ -3,6 +3,7 @@ import List from '../models/wishlist.js';
 import Notification from '../models/notification.js';
 import mainConfig from '../../config/main-app-config.js';
 import * as queueService from '../queue/queue-service.js';
+import { logError } from '../lib/logger.js';
 
 const { ObjectId } = mongoose.Types;
 
@@ -26,7 +27,7 @@ export async function itemCreated(item, list) {
   try {
     await record('item-created', { itemId: new ObjectId(String(item._id)), listId: new ObjectId(String(list._id)) }, list._id);
   } catch (err) {
-    console.error('Error creating item created notification:', err);
+    logError('notification', err, { context: { type: 'item-created' } });
   }
 }
 
@@ -36,7 +37,7 @@ export async function itemDeleted(item, list) {
   try {
     await record('item-deleted', { item, itemId: new ObjectId(String(item._id)), listId: new ObjectId(String(list._id)) }, list._id);
   } catch (err) {
-    console.error('Error creating item deleted notification:', err);
+    logError('notification', err, { context: { type: 'item-deleted' } });
   }
 }
 
@@ -52,7 +53,7 @@ export async function itemUpdated(newItem, beforeItem) {
 
     await record('item-updated', { itemId: new ObjectId(String(newItem._id)), listId: new ObjectId(String(list._id)), diff }, list._id);
   } catch (err) {
-    console.error('Error creating item updated notification:', err);
+    logError('notification', err, { context: { type: 'item-updated' } });
   }
 }
 
@@ -65,11 +66,12 @@ export async function listUpdated(newList, beforeList) {
 
     await record('list-updated', { listId: new ObjectId(String(newList.id)), diff }, newList._id);
   } catch (err) {
-    console.error('Error creating list updated notification:', err);
+    logError('notification', err, { context: { type: 'list-updated' } });
   }
 }
 
-const DIFF_KEYS = ['name', 'description', 'link', 'address', 'finishDate'];
+// `address` is deliberately absent: subscribers must not learn it without claiming a gift.
+const DIFF_KEYS = ['name', 'description', 'link', 'finishDate'];
 
 /** The fields that differ between the new and previous version of an item/list. */
 export function diffItems(newItem, beforeItem) {
