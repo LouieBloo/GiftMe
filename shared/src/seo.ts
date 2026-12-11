@@ -5,6 +5,8 @@ export interface SeoRouteConfig {
   path: string;
   /** Whether search engines and AI search crawlers should index this route. */
   indexable: boolean;
+  /** Whether this route represents a 404 Not Found response. */
+  notFound?: boolean;
   ogType?: 'website' | 'article';
 }
 
@@ -12,11 +14,16 @@ export const SEO_SITE = {
   name: 'Gimmie Gifts',
   shortName: 'Gimmie Gifts',
   tagline: 'The Forever Free Gift Registry & Wishlist App',
-  defaultOrigin: 'https://www.gimmie.gifts',
+  defaultOrigin: 'https://gimmie.gifts',
   defaultDescription:
     'Create, organize, and share gift wishlists for birthdays, weddings, holidays, and every occasion. Forever free—friends can claim gifts without an account, and delivery addresses stay private until claimed.',
-  ogImagePath: '/assets/img/branding/gimmie-gifts-gift-registry.png',
+  ogImagePath: '/assets/img/branding/og-image.png',
+  ogImageWidth: 1200,
+  ogImageHeight: 630,
   ogImageAlt: 'Gimmie Gifts — The Forever Free Gift Registry & Wishlist App',
+  logoPath: '/assets/img/branding/logo-square.png',
+  logoWidth: 512,
+  logoHeight: 512,
   themeColor: '#0095ff',
   backgroundColor: '#ffffff',
   contactEmail: 'giftgimmie@gmail.com',
@@ -102,6 +109,7 @@ export const SEO_ROUTES: Record<string, SeoRouteConfig> = {
     description: 'The requested page could not be found on Gimmie Gifts.',
     path: '/',
     indexable: false,
+    notFound: true,
     ogType: 'website'
   }
 };
@@ -138,6 +146,7 @@ export function resolveRouteSeo(pathname: string): SeoRouteConfig {
 export function buildSiteJsonLd(origin: string, pathname = '/'): Record<string, unknown> {
   const base = normalizeOrigin(origin);
   const ogImage = `${base}${SEO_SITE.ogImagePath}`;
+  const logoImage = `${base}${SEO_SITE.logoPath}`;
   const clean = (pathname || '/').split(/[?#]/)[0].replace(/\/+$/, '') || '/';
 
   const graph: Array<Record<string, unknown>> = [
@@ -148,7 +157,9 @@ export function buildSiteJsonLd(origin: string, pathname = '/'): Record<string, 
       url: base,
       logo: {
         '@type': 'ImageObject',
-        url: ogImage
+        url: logoImage,
+        width: SEO_SITE.logoWidth,
+        height: SEO_SITE.logoHeight
       },
       email: SEO_SITE.contactEmail
     },
@@ -184,42 +195,12 @@ export function buildSiteJsonLd(origin: string, pathname = '/'): Record<string, 
 
   if (clean === '/') {
     graph.push({
-      '@type': 'FAQPage',
-      '@id': `${base}/#faq`,
-      mainEntity: [
-        {
-          '@type': 'Question',
-          name: 'Is Gimmie Gifts really free?',
-          acceptedAnswer: {
-            '@type': 'Answer',
-            text: 'Yes. Gimmie Gifts is forever free to create wishlists, add items from any store, and share with friends and family.'
-          }
-        },
-        {
-          '@type': 'Question',
-          name: 'Do my friends need an account to view my wishlist or claim a gift?',
-          acceptedAnswer: {
-            '@type': 'Answer',
-            text: 'No. Anyone with your private share link can view your wishlist and claim a gift without creating an account.'
-          }
-        },
-        {
-          '@type': 'Question',
-          name: 'Is my delivery address kept private?',
-          acceptedAnswer: {
-            '@type': 'Answer',
-            text: 'Yes. Your delivery address is hidden from visitors and is only shown to someone after they claim a gift from your list.'
-          }
-        },
-        {
-          '@type': 'Question',
-          name: 'Can I add gifts from any store?',
-          acceptedAnswer: {
-            '@type': 'Answer',
-            text: 'Yes. You can add any item by name, description, icon, and optional link from any online retailer or local shop.'
-          }
-        }
-      ]
+      '@type': 'WebPage',
+      '@id': `${base}/#webpage`,
+      url: `${base}/`,
+      name: SEO_ROUTES.landing.title,
+      description: SEO_ROUTES.landing.description,
+      isPartOf: { '@id': `${base}/#website` }
     });
   } else if (clean === '/contact') {
     graph.push({

@@ -23,13 +23,13 @@ describe('SEO & AI crawler endpoints and HTML meta injection', () => {
   <title>Placeholder</title>
   <!-- SEO:END -->
 </head>
-<body><app-root></app-root></body>
+<body><app-root><!-- SEO:BODY:START --><!-- SEO:BODY:END --></app-root></body>
 </html>`;
 
   beforeAll(async () => {
     fs.writeFileSync(path.join(dir, 'index.html'), fixtureHtml);
     process.env.STATIC_DIR = dir;
-    process.env.CLIENT_URL = 'https://www.gimmie.gifts';
+    process.env.CLIENT_URL = 'https://gimmie.gifts';
     vi.resetModules();
     const { createApp } = await import('../app.js');
     app = createApp({ sharedListLookup: sharedLookup });
@@ -53,16 +53,19 @@ describe('SEO & AI crawler endpoints and HTML meta injection', () => {
     expect(res.text).toContain('User-agent: CCBot\nDisallow: /');
     expect(res.text).toContain('User-agent: Bytespider\nDisallow: /');
     expect(res.text).toContain('Disallow: /api/');
-    expect(res.text).toContain('Sitemap: https://www.gimmie.gifts/sitemap.xml');
+    expect(res.text).toContain('Disallow: /home$');
+    expect(res.text).toContain('Disallow: /home/');
+    expect(res.text).not.toMatch(/Disallow: \/home\n/);
+    expect(res.text).toContain('Sitemap: https://gimmie.gifts/sitemap.xml');
   });
 
   it('serves sitemap.xml with only indexable public routes', async () => {
     const res = await request(app).get('/sitemap.xml');
     expect(res.status).toBe(200);
     expect(res.headers['content-type']).toContain('application/xml');
-    expect(res.text).toContain('<loc>https://www.gimmie.gifts/</loc>');
-    expect(res.text).toContain('<loc>https://www.gimmie.gifts/wishlists</loc>');
-    expect(res.text).toContain('<loc>https://www.gimmie.gifts/contact</loc>');
+    expect(res.text).toContain('<loc>https://gimmie.gifts/</loc>');
+    expect(res.text).toContain('<loc>https://gimmie.gifts/wishlists</loc>');
+    expect(res.text).toContain('<loc>https://gimmie.gifts/contact</loc>');
     expect(res.text).not.toContain('/home');
     expect(res.text).not.toContain('/l/');
   });
@@ -72,7 +75,7 @@ describe('SEO & AI crawler endpoints and HTML meta injection', () => {
     expect(shortRes.status).toBe(200);
     expect(shortRes.headers['content-type']).toContain('text/markdown');
     expect(shortRes.text).toContain('# Gimmie Gifts');
-    expect(shortRes.text).toContain('https://www.gimmie.gifts/llms-full.txt');
+    expect(shortRes.text).toContain('https://gimmie.gifts/llms-full.txt');
 
     const fullRes = await request(app).get('/llms-full.txt');
     expect(fullRes.status).toBe(200);
@@ -87,20 +90,44 @@ describe('SEO & AI crawler endpoints and HTML meta injection', () => {
     expect(res.headers['x-robots-tag']).toBe('noindex, nofollow');
   });
 
-  it('injects canonical, OG tags, and JSON-LD on public routes', async () => {
+  it('injects canonical, OG tags with dimensions, JSON-LD, and semantic body on public routes', async () => {
     const res = await request(app).get('/');
     expect(res.status).toBe(200);
     expect(res.headers['x-robots-tag']).toBeUndefined();
-    expect(res.text).toContain('<link rel="canonical" href="https://www.gimmie.gifts/">');
+    expect(res.text).toContain('<link rel="canonical" href="https://gimmie.gifts/">');
     expect(res.text).toContain('<meta name="robots" content="index, follow, max-image-preview:large, max-snippet:-1">');
+    expect(res.text).toContain('<meta property="og:image" content="https://gimmie.gifts/assets/img/branding/og-image.png">');
+    expect(res.text).toContain('<meta property="og:image:width" content="1200">');
+    expect(res.text).toContain('<meta property="og:image:height" content="630">');
     expect(res.text).toContain('<script type="application/ld+json">');
     expect(res.text).toContain('"@type":"WebApplication"');
-    expect(res.text).toContain('"@type":"FAQPage"');
+    expect(res.text).toContain('logo-square.png');
+    expect(res.text).not.toContain('"@type":"FAQPage"');
+    expect(res.text).toContain('<h1>The Forever Free Gift Registry</h1>');
+
+    const contactRes = await request(app).get('/contact');
+    expect(contactRes.status).toBe(200);
+    expect(contactRes.text).toContain('<h1>Contact Us</h1>');
+    expect(contactRes.text).toContain('mailto:giftgimmie@gmail.com');
+
+    const wishlistsRes = await request(app).get('/wishlists');
+    expect(wishlistsRes.status).toBe(200);
+    expect(wishlistsRes.text).toContain('<h1>Create &amp; Manage Free Wishlists</h1>');
   });
 
-  it('marks private routes as noindex and omits canonical and JSON-LD', async () => {
+  it('marks private routes as noindex and omits canonical, JSON-LD, and body fallback', async () => {
     const res = await request(app).get('/home');
     expect(res.status).toBe(200);
+    expect(res.headers['x-robots-tag']).toBe('noindex, nofollow');
+    expect(res.text).toContain('<meta name="robots" content="noindex, nofollow">');
+    expect(res.text).not.toContain('rel="canonical"');
+    expect(res.text).not.toContain('application/ld+json');
+    expect(res.text).toContain('<!-- SEO:BODY:START --><!-- SEO:BODY:END -->');
+  });
+
+  it('returns HTTP 404 with noindex for unknown routes', async () => {
+    const res = await request(app).get('/does-not-exist');
+    expect(res.status).toBe(404);
     expect(res.headers['x-robots-tag']).toBe('noindex, nofollow');
     expect(res.text).toContain('<meta name="robots" content="noindex, nofollow">');
     expect(res.text).not.toContain('rel="canonical"');

@@ -41,7 +41,8 @@ const AI_TRAINING_BOTS = [
 
 const PRIVATE_DISALLOW_PATHS = [
   '/api/',
-  '/home',
+  '/home$',
+  '/home/',
   '/items/',
   '/engagement/',
   '/reset-password/'
@@ -268,6 +269,8 @@ function buildHeadTags(
     `<meta property="og:description" content="${escapeHtml(description)}">`,
     `<meta property="og:url" content="${escapeHtml(ogUrl)}">`,
     `<meta property="og:image" content="${escapeHtml(ogImage)}">`,
+    `<meta property="og:image:width" content="${SEO_SITE.ogImageWidth}">`,
+    `<meta property="og:image:height" content="${SEO_SITE.ogImageHeight}">`,
     `<meta property="og:image:alt" content="${escapeHtml(SEO_SITE.ogImageAlt)}">`,
     '<meta name="twitter:card" content="summary_large_image">',
     `<meta name="twitter:title" content="${escapeHtml(title)}">`,
@@ -285,9 +288,54 @@ function buildHeadTags(
 }
 
 const SEO_MARKER_RE = /<!--\s*SEO:START\s*-->[\s\S]*?<!--\s*SEO:END\s*-->/;
+const SEO_BODY_MARKER_RE = /<!--\s*SEO:BODY:START\s*-->[\s\S]*?<!--\s*SEO:BODY:END\s*-->/;
 
 /**
- * Injects route-specific SEO, Open Graph, Twitter, robots, and JSON-LD tags into index.html.
+ * Builds semantic HTML fallback content for public indexable routes so non-JS crawlers
+ * (including AI search bots) see meaningful page content. Replaced by Angular on bootstrap.
+ */
+function buildBodyFallback(route: SeoRouteConfig, pathname: string): string {
+  if (!route.indexable) return '';
+
+  const clean = (pathname || '/').split(/[?#]/)[0].replace(/\/+$/, '') || '/';
+  const featureItems = SEO_SITE.features.map(f => `<li>${escapeHtml(f)}</li>`).join('');
+
+  if (clean === '/contact') {
+    return [
+      '<main style="max-width:640px;margin:2rem auto;padding:1rem;font-family:Roboto,sans-serif;color:#4c4c4c;text-align:center;">',
+      '<h1>Contact Us</h1>',
+      `<p>${escapeHtml(route.description)}</p>`,
+      `<p>Email us at <a href="mailto:${escapeHtml(SEO_SITE.contactEmail)}">${escapeHtml(SEO_SITE.contactEmail)}</a>.</p>`,
+      '<nav aria-label="Site navigation"><a href="/">Home</a> · <a href="/wishlists">Create a Wishlist</a></nav>',
+      '</main>'
+    ].join('');
+  }
+
+  if (clean === '/wishlists') {
+    return [
+      '<main style="max-width:640px;margin:2rem auto;padding:1rem;font-family:Roboto,sans-serif;color:#4c4c4c;">',
+      '<h1>Create &amp; Manage Free Wishlists</h1>',
+      `<p>${escapeHtml(route.description)}</p>`,
+      `<ul>${featureItems}</ul>`,
+      '<nav aria-label="Site navigation"><a href="/">Home</a> · <a href="/contact">Contact Us</a></nav>',
+      '</main>'
+    ].join('');
+  }
+
+  return [
+    '<main style="max-width:640px;margin:2rem auto;padding:1rem;font-family:Roboto,sans-serif;color:#4c4c4c;text-align:center;">',
+    '<img src="/assets/img/branding/gimmie-gifts-gift-registry.png" alt="Gimmie Gifts - Free Gift Registry" width="1018" height="380" style="max-width:100%;height:auto;max-height:200px;">',
+    '<h1>The Forever Free Gift Registry</h1>',
+    `<p>${escapeHtml(SEO_SITE.defaultDescription)}</p>`,
+    `<ul style="text-align:left;display:inline-block;">${featureItems}</ul>`,
+    '<section><h2>Always Free</h2><p><a href="/wishlists">Let&#39;s go — Create a free wishlist</a></p></section>',
+    '<nav aria-label="Site navigation"><a href="/wishlists">Wishlists</a> · <a href="/contact">Contact Us</a> · <a href="/llms.txt">Product Overview</a></nav>',
+    '</main>'
+  ].join('');
+}
+
+/**
+ * Injects route-specific SEO, Open Graph, Twitter, robots, JSON-LD tags, and non-JS body fallback into index.html.
  * If the HTML does not contain a `</head>` tag (e.g. minimal test stubs), returns it unchanged.
  */
 export function injectSeoIntoHtml(
@@ -295,18 +343,24 @@ export function injectSeoIntoHtml(
   pathname: string,
   origin?: string,
   sharedPreview?: SharedListPreview | null
-): { html: string; indexable: boolean } {
+): { html: string; indexable: boolean; status: number } {
   const route = resolveRouteSeo(pathname);
+  const status = route.notFound ? 404 : 200;
   if (!html.includes('</head>')) {
-    return { html, indexable: route.indexable };
+    return { html, indexable: route.indexable, status };
   }
 
   const headTags = buildHeadTags(route, normalizeOrigin(origin), pathname, sharedPreview);
   const block = `<!-- SEO:START -->\n  ${headTags}\n  <!-- SEO:END -->`;
 
-  const updated = SEO_MARKER_RE.test(html)
+  let updated = SEO_MARKER_RE.test(html)
     ? html.replace(SEO_MARKER_RE, () => block)
     : html.replace('</head>', () => `  ${block}\n</head>`);
 
-  return { html: updated, indexable: route.indexable };
+  if (SEO_BODY_MARKER_RE.test(updated)) {
+    const bodyFallback = buildBodyFallback(route, pathname);
+    updated = updated.replace(SEO_BODY_MARKER_RE, () => `<!-- SEO:BODY:START -->${bodyFallback}<!-- SEO:BODY:END -->`);
+  }
+
+  return { html: updated, indexable: route.indexable, status };
 }

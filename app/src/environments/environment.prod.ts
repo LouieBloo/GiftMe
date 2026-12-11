@@ -1,5 +1,5 @@
 export const environment = {
   production: true,
   apiUrl:'/api',
-  appUrl:'https://www.gimmie.gifts'
+  appUrl: 'https://gimmie.gifts'
 };

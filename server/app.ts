@@ -87,12 +87,12 @@ export function createApp(options: CreateAppOptions = {}) {
       try {
         const token = extractSharedToken(req.path);
         const sharedPreview = token ? await lookupShared(token) : null;
-        const { html, indexable } = injectSeoIntoHtml(readIndexHtml(), req.path, config.clientUrl, sharedPreview);
+        const { html, indexable, status } = injectSeoIntoHtml(readIndexHtml(), req.path, config.clientUrl, sharedPreview);
         if (!indexable) {
           res.setHeader('X-Robots-Tag', 'noindex, nofollow');
         }
         res.setHeader('Cache-Control', 'no-cache');
-        res.type('text/html; charset=utf-8').send(html);
+        res.status(status).type('text/html; charset=utf-8').send(html);
       } catch (err) {
         next(err);
       }
