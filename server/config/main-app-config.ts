@@ -31,7 +31,7 @@ const config = {
   },
   // Directory containing the built Angular app. When set, the server serves it (and falls back to index.html) next to /api.
   staticDir: process.env.STATIC_DIR || undefined,
-  clientUrl: process.env.CLIENT_URL || 'https://www.gimmie.gifts',
+  clientUrl: process.env.CLIENT_URL || 'https://gimmie.gifts',
   // Comma separated list of allowed browser origins. Empty = any origin in development, same-origin only in production.
   corsOrigins: list(process.env.CORS_ORIGINS),
   // Number of reverse proxies in front of the app (Heroku = 1). Needed for correct client IPs / rate limiting.

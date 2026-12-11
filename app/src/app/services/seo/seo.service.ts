@@ -63,6 +63,8 @@ export class SeoService {
     this.meta.updateTag({ property: 'og:description', content: route.description });
     this.meta.updateTag({ property: 'og:url', content: ogUrl });
     this.meta.updateTag({ property: 'og:image', content: ogImage });
+    this.meta.updateTag({ property: 'og:image:width', content: String(SEO_SITE.ogImageWidth) });
+    this.meta.updateTag({ property: 'og:image:height', content: String(SEO_SITE.ogImageHeight) });
     this.meta.updateTag({ property: 'og:image:alt', content: SEO_SITE.ogImageAlt });
 
     this.meta.updateTag({ name: 'twitter:card', content: 'summary_large_image' });

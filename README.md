@@ -54,7 +54,7 @@ One image: the server serves the API at `/api` and the built Angular app (`STATI
 3. Set these variables on the service:
    - `DATABASE_URL`: the Atlas connection string (include a database name, e.g. `/giftme`)
    - `JWT_SECRET`: a long random string (`openssl rand -hex 32`)
-   - `CLIENT_URL`: the public URL, e.g. `https://<app>.up.railway.app`
+   - `CLIENT_URL`: the canonical public URL (e.g. `https://gimmie.gifts`) — used for canonical tags, Open Graph URLs, `sitemap.xml`, and `robots.txt`
 4. **Settings → Networking → Generate Domain** for a free `*.up.railway.app` URL (custom domains work too).
 
 Railway injects `PORT` itself; the default `TRUST_PROXY=1` is correct behind its proxy. Optionally set a usage limit

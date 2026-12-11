@@ -26,6 +26,9 @@ describe('SeoService', () => {
     expect(title.getTitle()).toContain('Gimmie Gifts');
     expect(meta.getTag('name="robots"')?.content).toContain('index, follow');
     expect(meta.getTag('property="og:title"')?.content).toContain('Gimmie Gifts');
+    expect(meta.getTag('property="og:image"')?.content).toContain('/assets/img/branding/og-image.png');
+    expect(meta.getTag('property="og:image:width"')?.content).toBe('1200');
+    expect(meta.getTag('property="og:image:height"')?.content).toBe('630');
     expect(meta.getTag('name="twitter:card"')?.content).toBe('summary_large_image');
 
     const canonical = doc.querySelector<HTMLLinkElement>('link[rel="canonical"]');
@@ -33,7 +36,8 @@ describe('SeoService', () => {
 
     const jsonLd = doc.querySelector<HTMLScriptElement>('script[type="application/ld+json"]');
     expect(jsonLd?.textContent).toContain('WebApplication');
-    expect(jsonLd?.textContent).toContain('FAQPage');
+    expect(jsonLd?.textContent).toContain('logo-square.png');
+    expect(jsonLd?.textContent).not.toContain('FAQPage');
   });
 
   it('sets noindex and removes canonical and JSON-LD for private routes', () => {
