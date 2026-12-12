@@ -1,4 +1,7 @@
-<div class="row pt-2 pb-2 animated fadeIn">
+<div class="row pt-2 pb-2 animated fadeIn item-card">
+  @if (editable && item._id) {
+    <span cdkDragHandle class="drag-handle" aria-hidden="true"></span>
+  }
   <div class="col-12 pl-4">
     <div class="row">
       <!-- Icon -->

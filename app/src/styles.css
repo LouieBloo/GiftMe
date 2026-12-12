@@ -176,6 +176,9 @@ input[type="text"]:focus {
     100% { opacity: 1; }
 }
 
+/* Moving a list row in the DOM (re-ordering) restarts its fade-in; once the list has faded in, stop that. */
+.item-column.settled .animated { animation: none; }
+
 /*** Layout ***/
 notifier-container ul { margin-bottom: 0; }
 

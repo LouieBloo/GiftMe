@@ -34,6 +34,11 @@ describe('WishListService', () => {
     expect(request).toHaveBeenNthCalledWith(3, 'get', '/wishlist/shared/tok%20en');
   });
 
+  it('reorder puts the ids to /wishlist/:id/order', () => {
+    service.reorder(list, ['a', 'b']);
+    expect(request).toHaveBeenCalledWith('put', '/wishlist/l1/order', { items: ['a', 'b'] });
+  });
+
   it('get queries with params when provided', () => {
     service.get({ owner: 'u1' });
     expect(request).toHaveBeenCalledWith('post', '/wishlist/query', { owner: 'u1' });
