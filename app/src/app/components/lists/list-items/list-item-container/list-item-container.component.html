@@ -9,11 +9,14 @@
   <hr>
 }
 
-<div class="item-column mb-4">
+<div class="item-column mb-4" [class.settled]="settled" cdkDropList [cdkDropListDisabled]="!editable"
+  [cdkDropListSortPredicate]="canSort" (cdkDropListDropped)="dropped($event)">
   @for (item of list.items; track item) {
-    <div class="mb-3">
-      <app-list-item-single [item]="item" [editable]="editable" (deleted)="itemDeleted(item)" />
+    <div cdkDrag [cdkDragDisabled]="!editable || !item._id" class="drag-row">
+      <div class="mb-3">
+        <app-list-item-single [item]="item" [editable]="editable" (deleted)="itemDeleted(item)" />
+      </div>
+      <hr>
     </div>
-    <hr>
   }
 </div>

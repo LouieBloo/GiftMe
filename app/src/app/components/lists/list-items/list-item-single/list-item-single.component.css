@@ -104,3 +104,37 @@ a:hover {
   outline: 2px solid #47c5ff;
   outline-offset: 2px;
 }
+
+.item-card {
+  position: relative;
+}
+
+/* A single small blue dot in the card's top-right corner; the 44px box is the touch target. */
+.drag-handle {
+  position: absolute;
+  top: 0;
+  right: 0;
+  z-index: 1;
+  display: flex;
+  align-items: flex-start;
+  justify-content: center;
+  padding-top: 4px;
+  width: 44px;
+  height: 44px;
+  cursor: grab;
+  touch-action: none;
+  user-select: none;
+}
+
+.drag-handle::before {
+  content: '';
+  width: 6px;
+  height: 6px;
+  border-radius: 50%;
+  background: #d9f1fd;
+  transition: background 0.2s;
+}
+
+.drag-handle:hover::before {
+  background: var(--gg-blue-bold);
+}

@@ -9,6 +9,7 @@ import getList from '../src/wish-list/list/get.js';
 import viewList from '../src/wish-list/list/view.js';
 import deleteList from '../src/wish-list/list/delete.js';
 import updateList from '../src/wish-list/list/update.js';
+import reorderList from '../src/wish-list/list/reorder.js';
 
 import addItem from '../src/wish-list/list/item/add.js';
 import updateItem from '../src/wish-list/list/item/update.js';
@@ -58,6 +59,7 @@ router.get('/shared/:token', optionalAuth, routeManager(viewList));
 router.get('/:id', requireAuth, routeManager(getList));
 router.delete('/:id', requireAuth, routeManager(deleteList));
 router.patch('/:id', requireAuth, routeManager(updateList));
+router.put('/:id/order', requireAuth, routeManager(reorderList));
 
 // subscribers
 router.post('/:id/subscriber', requireAuth, routeManager(addSubscriber));

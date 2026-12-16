@@ -40,6 +40,11 @@ export class WishListService {
     return this.auth.request('patch','/wishlist/' + list._id,{regenerateShareToken:true});
   }
 
+  /** Saves the owner's order: the list's saved item ids, in their new order. */
+  public reorder(list:WishList, ids:string[]):Observable<any>{
+    return this.auth.request('put','/wishlist/'+list._id+'/order',{items:ids});
+  }
+
   public getSingle(id:string):Observable<any>{
       return this.auth.request('get','/wishlist/' + id);
   }

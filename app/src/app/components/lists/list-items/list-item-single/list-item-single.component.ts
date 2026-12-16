@@ -1,5 +1,6 @@
 import { ChangeDetectionStrategy, Component, Input, ViewChild, inject, output } from '@angular/core';
 import { NgClass } from '@angular/common';
+import { CdkDragHandle } from '@angular/cdk/drag-drop';
 import { RouterLink } from '@angular/router';
 import { NgbDropdownModule } from '@ng-bootstrap/ng-bootstrap';
 import { NotifierService } from 'angular-notifier';
@@ -17,7 +18,7 @@ const DEFAULT_ICON = 'card_giftcard';
 @Component({
   selector: 'app-list-item-single',
   changeDetection: ChangeDetectionStrategy.Eager,
-  imports: [NgClass, RouterLink, NgbDropdownModule, EditableTextComponent, EditLinkComponent, EditIconComponent, ClaimModalComponent],
+  imports: [NgClass, CdkDragHandle, RouterLink, NgbDropdownModule, EditableTextComponent, EditLinkComponent, EditIconComponent, ClaimModalComponent],
   templateUrl: './list-item-single.component.html',
   styleUrls: ['./list-item-single.component.css'],
 })
