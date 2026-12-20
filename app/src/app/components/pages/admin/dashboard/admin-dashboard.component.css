@@ -1,0 +1,8 @@
+.tiles { display: grid; grid-template-columns: repeat(auto-fill, minmax(160px, 1fr)); gap: 12px; }
+.tile { border: 1px solid #dee2e6; border-radius: 8px; padding: 14px; background: #fff; }
+.tile.warn { border-color: #dc3545; }
+.tile.warn .value { color: #dc3545; }
+.value { font-size: 1.8rem; font-weight: 600; line-height: 1.1; }
+.label { color: #6c757d; font-size: 0.9rem; }
+.bars { display: flex; align-items: flex-end; gap: 2px; height: 140px; border-bottom: 1px solid #adb5bd; }
+.bar { flex: 1; background: #0095ff; min-width: 2px; border-radius: 2px 2px 0 0; }

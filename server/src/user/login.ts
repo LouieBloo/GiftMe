@@ -28,6 +28,14 @@ export async function handler(req) {
     throw invalidCredentials();
   }
 
+  if (user.disabled) {
+    throw fail(403, { message: 'This account has been disabled' });
+  }
+
+  // best effort and not awaited: it feeds the admin "active users" stat and must never slow or fail a login
+  User.updateOne({ _id: user._id }, { $set: { lastOnline: new Date() } })
+    .catch(err => logError('auth', err, { req, context: { action: 'last-online-update' } }));
+
   // transparently upgrade legacy password hashes now that we hold the plaintext
   if (user.passwordNeedsUpgrade()) {
     try {

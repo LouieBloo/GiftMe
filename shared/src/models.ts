@@ -76,3 +76,44 @@ export interface WishList {
   /** The list has an address that is withheld until the viewer claims an item. */
   addressHidden?: boolean;
 }
+
+/** Admin API shapes (see server/src/admin). */
+export interface AdminUser {
+  _id: string;
+  name: string;
+  email: string;
+  dateCreated: string;
+  lastOnline?: string;
+  isAdmin?: boolean;
+  disabled?: boolean;
+}
+
+export interface AdminLogEntry {
+  _id: string;
+  level: 'error' | 'warn';
+  source: string;
+  message: string;
+  stack?: string;
+  context?: unknown;
+  request?: { method?: string; path?: string; status?: number; userId?: string };
+  createdAt: string;
+}
+
+export interface AdminPage<T> {
+  items: T[];
+  total: number;
+  page: number;
+  pageSize: number;
+}
+
+export interface AdminDayCount {
+  date: string;
+  count: number;
+}
+
+export interface AdminStats {
+  totals: { users: number; admins: number; disabled: number; lists: number; sharedLists: number; items: number; claimed: number; purchased: number };
+  active: { last7Days: number; last30Days: number };
+  errors: { last24Hours: number; last7Days: number; warningsLast7Days: number };
+  growth: { days: number; users: AdminDayCount[]; lists: AdminDayCount[] };
+}

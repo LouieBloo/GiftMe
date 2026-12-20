@@ -104,6 +104,13 @@ export const SEO_ROUTES: Record<string, SeoRouteConfig> = {
     indexable: false,
     ogType: 'website'
   },
+  admin: {
+    title: 'Admin — Gimmie Gifts',
+    description: 'Administration for Gimmie Gifts.',
+    path: '/admin',
+    indexable: false,
+    ogType: 'website'
+  },
   notFound: {
     title: 'Page Not Found — Gimmie Gifts',
     description: 'The requested page could not be found on Gimmie Gifts.',
@@ -136,6 +143,7 @@ export function resolveRouteSeo(pathname: string): SeoRouteConfig {
   if (clean === '/home') return SEO_ROUTES.home;
   if (clean === '/items/claimed') return SEO_ROUTES.claimedItems;
   if (clean === '/engagement/wishlists') return SEO_ROUTES.recentLists;
+  if (clean === '/admin' || clean.startsWith('/admin/')) return SEO_ROUTES.admin;
   if (clean.startsWith('/wishlists/')) return { ...SEO_ROUTES.myList, path: clean };
   if (clean.startsWith('/l/')) return { ...SEO_ROUTES.sharedList, path: clean };
   if (clean.startsWith('/reset-password/')) return { ...SEO_ROUTES.resetPassword, path: clean };
