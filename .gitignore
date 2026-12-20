@@ -32,3 +32,6 @@ Thumbs.db
 # agent skills: absolute symlinks to project-workflow, created per machine by its install.sh
 .agents/skills/
 .claude/skills/
+
+# the admin logs page lives in a folder called logs
+!app/src/app/components/pages/admin/logs/

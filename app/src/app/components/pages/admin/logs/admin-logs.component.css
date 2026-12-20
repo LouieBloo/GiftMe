@@ -1,0 +1,3 @@
+.log-row { cursor: pointer; }
+.message { max-width: 420px; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.details pre { white-space: pre-wrap; word-break: break-word; background: #f8f9fa; padding: 8px; border-radius: 4px; max-height: 300px; overflow: auto; }
