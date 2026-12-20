@@ -1,0 +1,33 @@
+@if (loading) {
+  <app-loading-spinner />
+} @else if (failed || !stats) {
+  <p class="text-center" role="alert">Couldn't load the dashboard stats.</p>
+} @else {
+  <div class="tiles">
+    @for (tile of tiles; track tile.label) {
+      <div class="tile" [class.warn]="tile.warn">
+        <div class="value">{{ tile.value | number }}</div>
+        <div class="label">{{ tile.label }}</div>
+      </div>
+    }
+  </div>
+
+  <div class="row mt-4">
+    <section class="col-md-6" aria-labelledby="growth-users">
+      <h2 id="growth-users" class="h5">New users, last {{ stats.growth.days }} days ({{ total(stats.growth.users) | number }})</h2>
+      <div class="bars" role="img" [attr.aria-label]="total(stats.growth.users) + ' new users in the last ' + stats.growth.days + ' days'">
+        @for (day of stats.growth.users; track day.date) {
+          <div class="bar" [style.height.%]="height(day)" [title]="day.date + ': ' + day.count"></div>
+        }
+      </div>
+    </section>
+    <section class="col-md-6" aria-labelledby="growth-lists">
+      <h2 id="growth-lists" class="h5">New lists, last {{ stats.growth.days }} days ({{ total(stats.growth.lists) | number }})</h2>
+      <div class="bars" role="img" [attr.aria-label]="total(stats.growth.lists) + ' new lists in the last ' + stats.growth.days + ' days'">
+        @for (day of stats.growth.lists; track day.date) {
+          <div class="bar" [style.height.%]="height(day)" [title]="day.date + ': ' + day.count"></div>
+        }
+      </div>
+    </section>
+  </div>
+}

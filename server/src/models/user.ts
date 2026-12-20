@@ -16,6 +16,10 @@ export interface IUser {
   /** undefined = legacy PBKDF2 (1000 iterations); upgraded to scrypt on the next successful login */
   pwAlgo?: string;
   lastOnline: Date;
+  /** Grants access to the admin pages and API. Set by hand in Mongo or by another admin. */
+  isAdmin?: boolean;
+  /** A disabled user can't log in. */
+  disabled?: boolean;
   passwordReset?: { token?: string | null; expirationDate?: Date | null } | null;
 }
 
@@ -45,6 +49,8 @@ const usersSchema = new Schema<IUser, UserModel, IUserMethods>({
   // undefined = legacy PBKDF2 (1000 iterations); upgraded to scrypt on the next successful login
   pwAlgo: String,
   lastOnline: { type: Date, default: Date.now, required: true },
+  isAdmin: { type: Boolean, default: false },
+  disabled: { type: Boolean, default: false },
   passwordReset: {
     // sha256 of the emailed token, never the token itself
     token: { type: String },

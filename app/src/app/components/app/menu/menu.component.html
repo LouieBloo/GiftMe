@@ -20,6 +20,12 @@
       <mat-icon matListItemIcon aria-hidden="true">settings_phone</mat-icon>
       <span matListItemTitle>Contact Us</span>
     </a>
+    @if (isAdmin$ | async) {
+      <a mat-list-item routerLink="/admin">
+        <mat-icon matListItemIcon aria-hidden="true">admin_panel_settings</mat-icon>
+        <span matListItemTitle>Admin</span>
+      </a>
+    }
     <a mat-list-item class="logout" role="button" tabindex="0" (click)="logout()"
       (keydown.enter)="logout()" (keydown.space)="$event.preventDefault(); logout()">
       <mat-icon matListItemIcon aria-hidden="true">exit_to_app</mat-icon>

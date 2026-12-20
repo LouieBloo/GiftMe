@@ -1,0 +1,61 @@
+<div class="mb-3">
+  <label for="user-search" class="sr-only">Search users</label>
+  <input id="user-search" class="form-control" type="search" placeholder="Search by name or email"
+    [(ngModel)]="search" (ngModelChange)="onSearch($event)" />
+</div>
+
+<div class="table-responsive">
+  <table class="table table-sm table-hover align-middle">
+    <thead>
+      <tr>
+        @for (col of columns; track col.key) {
+          <th scope="col" [attr.aria-sort]="ariaSort(col.key)">
+            <button type="button" class="sort-button" (click)="sortBy(col.key)">
+              {{ col.label }}
+              @if (sort === col.key) { <span aria-hidden="true">{{ dir === 'asc' ? '▲' : '▼' }}</span> }
+            </button>
+          </th>
+        }
+        <th scope="col">Status</th>
+        <th scope="col"><span class="sr-only">Actions</span></th>
+      </tr>
+    </thead>
+    <tbody>
+      @for (user of users; track user._id) {
+        <tr [class.text-muted]="user.disabled">
+          <td>{{ user.name }}</td>
+          <td>{{ user.email }}</td>
+          <td>{{ user.dateCreated | date: 'mediumDate' }}</td>
+          <td>{{ user.lastOnline | date: 'medium' }}</td>
+          <td>
+            @if (user.isAdmin) { <span class="badge badge-primary">Admin</span> }
+            @if (user.disabled) { <span class="badge badge-secondary">Disabled</span> }
+          </td>
+          <td class="text-nowrap">
+            <button type="button" class="btn btn-sm btn-outline-primary mr-1"
+              [disabled]="busyId === user._id || user._id === myId" (click)="toggleAdmin(user)">
+              {{ user.isAdmin ? 'Remove admin' : 'Make admin' }}
+            </button>
+            <button type="button" class="btn btn-sm" [class]="user.disabled ? 'btn-outline-success' : 'btn-outline-danger'"
+              [disabled]="busyId === user._id || user._id === myId" (click)="toggleDisabled(user)">
+              {{ user.disabled ? 'Enable' : 'Disable' }}
+            </button>
+          </td>
+        </tr>
+      } @empty {
+        @if (!loading) { <tr><td colspan="6" class="text-center text-muted">No users found.</td></tr> }
+      }
+    </tbody>
+  </table>
+</div>
+
+@if (loading) { <app-loading-spinner /> }
+
+<nav class="d-flex justify-content-between align-items-center" aria-label="User pages">
+  <span>{{ total | number }} users</span>
+  <span>
+    <button type="button" class="btn btn-sm btn-outline-secondary" [disabled]="page <= 1" (click)="goTo(page - 1)">Previous</button>
+    <span class="mx-2">Page {{ page }} of {{ pages }}</span>
+    <button type="button" class="btn btn-sm btn-outline-secondary" [disabled]="page >= pages" (click)="goTo(page + 1)">Next</button>
+  </span>
+</nav>

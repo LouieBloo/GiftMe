@@ -1,6 +1,7 @@
 import { Routes } from '@angular/router';
 import { inject } from '@angular/core';
 import { SEO_ROUTES } from '@giftme/shared';
+import { requireAdmin } from './services/admin/admin.guard';
 import { GuardService } from './services/auth-service/guard/guard.service';
 import { LandingPageComponent } from './components/pages/landing-page/landing-page.component';
 
@@ -18,5 +19,16 @@ export const routes: Routes = [
   { path: 'engagement/wishlists', loadComponent: () => import('./components/pages/recent-lists/recent-lists.component').then((m) => m.RecentListsComponent), canActivate: [requireLogin], title: SEO_ROUTES.recentLists.title },
   { path: 'contact', loadComponent: () => import('./components/pages/contact/contact.component').then((m) => m.ContactComponent), title: SEO_ROUTES.contact.title },
   { path: 'reset-password/:token', loadComponent: () => import('./components/pages/reset-password/reset-password.component').then((m) => m.ResetPasswordComponent), title: SEO_ROUTES.resetPassword.title },
+  {
+    path: 'admin',
+    loadComponent: () => import('./components/pages/admin/layout/admin-layout.component').then((m) => m.AdminLayoutComponent),
+    canActivate: [requireAdmin],
+    title: 'Admin',
+    children: [
+      { path: '', pathMatch: 'full', loadComponent: () => import('./components/pages/admin/dashboard/admin-dashboard.component').then((m) => m.AdminDashboardComponent), title: 'Admin dashboard' },
+      { path: 'users', loadComponent: () => import('./components/pages/admin/users/admin-users.component').then((m) => m.AdminUsersComponent), title: 'Admin users' },
+      { path: 'logs', loadComponent: () => import('./components/pages/admin/logs/admin-logs.component').then((m) => m.AdminLogsComponent), title: 'Admin logs' },
+    ],
+  },
   { path: '**', redirectTo: '' },
 ];

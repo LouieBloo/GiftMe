@@ -28,3 +28,7 @@ npm-debug.log*
 .DS_Store
 Thumbs.db
 *.tsbuildinfo
+
+# agent skills: absolute symlinks to project-workflow, created per machine by its install.sh
+.agents/skills/
+.claude/skills/
