@@ -1,0 +1,92 @@
+<form class="form-row mb-3" (ngSubmit)="applyFilters()">
+  <div class="col-6 col-md-2 mb-2">
+    <label for="log-level" class="sr-only">Level</label>
+    <select id="log-level" name="level" class="form-control" [(ngModel)]="level" (ngModelChange)="applyFilters()">
+      <option value="">All levels</option>
+      <option value="error">Error</option>
+      <option value="warn">Warning</option>
+    </select>
+  </div>
+  <div class="col-6 col-md-2 mb-2">
+    <label for="log-source" class="sr-only">Source</label>
+    <select id="log-source" name="source" class="form-control" [(ngModel)]="source" (ngModelChange)="applyFilters()">
+      <option value="">All sources</option>
+      @for (s of sources; track s) { <option [value]="s">{{ s }}</option> }
+    </select>
+  </div>
+  <div class="col-12 col-md-3 mb-2">
+    <label for="log-search" class="sr-only">Search</label>
+    <input id="log-search" name="search" class="form-control" type="search" placeholder="Search message, source or path" [(ngModel)]="search" />
+  </div>
+  <div class="col-6 col-md-2 mb-2">
+    <label for="log-from" class="sr-only">From date</label>
+    <input id="log-from" name="from" class="form-control" type="date" [(ngModel)]="from" (ngModelChange)="applyFilters()" />
+  </div>
+  <div class="col-6 col-md-2 mb-2">
+    <label for="log-to" class="sr-only">To date</label>
+    <input id="log-to" name="to" class="form-control" type="date" [(ngModel)]="to" (ngModelChange)="applyFilters()" />
+  </div>
+  <div class="col-12 col-md-1 mb-2">
+    <button type="button" class="btn btn-outline-secondary btn-block" (click)="clearFilters()">Clear</button>
+  </div>
+</form>
+
+<div class="table-responsive">
+  <table class="table table-sm table-hover">
+    <thead>
+      <tr>
+        <th scope="col">Time</th>
+        <th scope="col">Level</th>
+        <th scope="col">Source</th>
+        <th scope="col">Message</th>
+        <th scope="col">Request</th>
+      </tr>
+    </thead>
+    <tbody>
+      @for (log of logs; track log._id) {
+        <tr class="log-row" tabindex="0" role="button" [attr.aria-expanded]="expandedId === log._id"
+          (click)="toggle(log)" (keydown.enter)="toggle(log)" (keydown.space)="$event.preventDefault(); toggle(log)">
+          <td class="text-nowrap">{{ log.createdAt | date: 'MMM d, HH:mm:ss' }}</td>
+          <td><span class="badge" [class.badge-danger]="log.level === 'error'" [class.badge-warning]="log.level === 'warn'">{{ log.level }}</span></td>
+          <td>{{ log.source }}</td>
+          <td class="message">{{ log.message }}</td>
+          <td class="text-nowrap">
+            @if (log.request?.path) { {{ log.request?.method }} {{ log.request?.path }} @if (log.request?.status) { → {{ log.request?.status }} } }
+          </td>
+        </tr>
+        @if (expandedId === log._id) {
+          <tr class="details">
+            <td colspan="5">
+              <p class="mb-1"><strong>Message</strong></p>
+              <pre>{{ log.message }}</pre>
+              @if (log.stack) { <p class="mb-1"><strong>Stack</strong></p><pre>{{ log.stack }}</pre> }
+              @if (log.context) { <p class="mb-1"><strong>Context</strong></p><pre>{{ log.context | json }}</pre> }
+              @if (log.request) { <p class="mb-1"><strong>Request</strong></p><pre>{{ log.request | json }}</pre> }
+            </td>
+          </tr>
+        }
+      } @empty {
+        @if (!loading) { <tr><td colspan="5" class="text-center text-muted">No log entries found.</td></tr> }
+      }
+    </tbody>
+  </table>
+</div>
+
+@if (loading) { <app-loading-spinner /> }
+
+<nav class="d-flex justify-content-between align-items-center" aria-label="Log pages">
+  <span>{{ total | number }} entries</span>
+  <span>
+    <button type="button" class="btn btn-sm btn-outline-secondary" [disabled]="page <= 1" (click)="goTo(page - 1)">Previous</button>
+    <span class="mx-2">Page {{ page }} of {{ pages }}</span>
+    <button type="button" class="btn btn-sm btn-outline-secondary" [disabled]="page >= pages" (click)="goTo(page + 1)">Next</button>
+  </span>
+</nav>
+
+<div class="form-inline mt-4">
+  <label for="purge" class="mr-2">Delete</label>
+  <select id="purge" class="form-control form-control-sm mr-2" [(ngModel)]="purgeDays">
+    @for (o of purgeOptions; track o.days) { <option [ngValue]="o.days">{{ o.label }}</option> }
+  </select>
+  <button type="button" class="btn btn-sm btn-outline-danger" (click)="purge()">Delete logs</button>
+</div>
