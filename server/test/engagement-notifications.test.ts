@@ -72,6 +72,18 @@ describe('GET /engagement/list token revocation', () => {
   });
 });
 
+describe('GET /wishlist/shared/:token view history', () => {
+  it('records the share token a visitor used, while still hiding it from them', async () => {
+    const token = 'abcdefghijklmnop1234';
+    vi.spyOn(List, 'find').mockReturnValue(fakeQuery([{ _id: oid(), owner: { _id: oid() }, items: [], shareToken: token }]));
+    const save = stubSave();
+    const res = await request(app).get(`/api/wishlist/shared/${token}`).set(bearer());
+    expect(res.status).toBe(200);
+    expect(res.body[0].shareToken).toBeUndefined();
+    expect((save.mock.contexts[0] as any).shareToken).toBe(token);
+  });
+});
+
 describe('engagement.viewList', () => {
   it('records a view by a non-owner', async () => {
     const save = stubSave();

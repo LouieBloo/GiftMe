@@ -21,10 +21,10 @@ export async function handler(req) {
     .lean();
   if (lists.length === 0) throw fail(404, 'List not found');
 
-  await presentLists(lists, claimerOf(req));
-
-  // record that this person looked at the list
+  // record that this person looked at the list; must run before presentLists, which strips the share token from visitors
   viewList(req, lists[0]);
+
+  await presentLists(lists, claimerOf(req));
 
   return { status: 200, response: lists };
 }
